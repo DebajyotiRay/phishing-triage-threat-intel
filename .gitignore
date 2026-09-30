@@ -1,0 +1,27 @@
+# Secrets & API keys
+.env
+*.key
+config/secrets*
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Downloaded/raw email samples (keep repo lean, regenerate instead of storing bulk)
+raw_samples/
+*.eml.bak
+
+# Logs and local data
+*.log
+!sample_output.log
+
+# Personal planning docs
+project_blueprint.txt
+notes/
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
