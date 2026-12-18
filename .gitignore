@@ -1,27 +1,62 @@
 # Secrets & API keys
 .env
+.env.*
+!.env.example
 *.key
+*.pem
+secrets.*
 config/secrets*
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
 *.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
 venv/
 .venv/
+env/
 
 # Downloaded/raw email samples (keep repo lean, regenerate instead of storing bulk)
 raw_samples/
 *.eml.bak
+data/raw/
+data/downloads/
+data/evaluation/private/
+# Real or downloaded email samples must never be committed. Only synthetic
+# fixtures under data/samples/synthetic/ are allowed.
+data/samples/*
+!data/samples/synthetic/
+!data/samples/README.md
+*.mbox
+*.pst
+*.eml
+!data/samples/synthetic/*.eml
 
 # Logs and local data
 *.log
 !sample_output.log
+logs/
+
+# Generated output
+outputs/
+reports/generated/
+*.joblib
+*.pkl
 
 # Personal planning docs
 project_blueprint.txt
 notes/
+phishing_data_sourcing.pdf
+PROJECT_STATE.md
 
 # OS/editor junk
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
+.idea/
