@@ -60,3 +60,10 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Downloaded archives (defense in depth: real corpora ship as archives)
+*.tar.bz2
+*.tar.gz
+*.tgz
+*.7z
+*.zip
