@@ -1,0 +1,27 @@
+Return-Path: <tracking@cedarline-delivery.example>
+Received: from smtp.cedarline-delivery.example
+	(smtp.cedarline-delivery.example [203.0.113.213]) by mx.example.net with
+	ESMTPS id 212a4eae70; Wed, 23 Dec 2026 08:29:33 +0000
+Received: from app01.smtp.cedarline-delivery.example
+	(app01.smtp.cedarline-delivery.example [192.0.2.139]) by
+	smtp.cedarline-delivery.example with ESMTP id 5f6d2506cd; Wed, 23 Dec 2026
+	08:28:33 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=cedarline-delivery.example; dkim=none; dmarc=none
+	header.from=cedarline-delivery.example
+From: "Cedarline Delivery" <tracking@cedarline-delivery.example>
+To: "Casey Patel" <casey.patel@example.net>
+Subject: Delivery on hold: action needed for parcel CL-5072
+Date: Wed, 23 Dec 2026 08:29:33 +0000
+Message-ID: <da08c367b4e16390@cedarline-delivery.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+Your parcel CL-5072 could not be delivered because the address is incomplete. Confirm your address and pay the small redelivery fee to release it.
+
+https://cedarline-delivery.example/pay/5072?r=cd539d4326
+
+Parcels not claimed within 3 days are returned.

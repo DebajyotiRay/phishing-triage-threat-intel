@@ -1,0 +1,28 @@
+Return-Path: <no-reply@brightwaterbank.example>
+Received: from mail.brightwaterbank.example (mail.brightwaterbank.example
+	[198.51.100.238]) by mx.example.net with ESMTPS id 91e157e22a; Fri, 11 Dec
+	2026 09:34:54 +0000
+Received: from app01.mail.brightwaterbank.example
+	(app01.mail.brightwaterbank.example [192.0.2.161]) by
+	mail.brightwaterbank.example with ESMTP id b4c7872f1d; Fri, 11 Dec 2026
+	09:33:54 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=brightwaterbank.example; dkim=pass
+	header.d=brightwaterbank.example; dmarc=pass
+	header.from=brightwaterbank.example
+From: "Brightwater Bank" <no-reply@brightwaterbank.example>
+To: "Sam Okafor" <sam.okafor@example.org>
+Subject: Your December statement is ready
+Date: Fri, 11 Dec 2026 09:34:54 +0000
+Message-ID: <a772721c55423b2b@brightwaterbank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello Sam,
+
+Your statement for December is now available. Sign in to the Brightwater Bank website or app to view it. We will never ask for your password by email.
+
+https://www.brightwaterbank.example/statements
+
+Brightwater Bank

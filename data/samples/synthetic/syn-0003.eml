@@ -1,0 +1,36 @@
+Return-Path: <jonas.weber@lakesidelibrary.example>
+Received: from mail.lakesidelibrary.example (mail.lakesidelibrary.example
+	[203.0.113.11]) by mx.example.net with ESMTPS id 168a4b7dc8; Thu, 03 Dec
+	2026 12:26:57 +0000
+Received: from app01.mail.lakesidelibrary.example
+	(app01.mail.lakesidelibrary.example [192.0.2.176]) by
+	mail.lakesidelibrary.example with ESMTP id 61c9e74015; Thu, 03 Dec 2026
+	12:25:57 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=lakesidelibrary.example; dkim=pass
+	header.d=lakesidelibrary.example; dmarc=pass
+	header.from=lakesidelibrary.example
+From: "Jonas Weber" <jonas.weber@lakesidelibrary.example>
+To: "Quinn Harper" <quinn.harper@example.org>
+Subject: Agenda and room link for Thursday
+Date: Thu, 03 Dec 2026 12:26:57 +0000
+Message-ID: <9c07b9feb5627bfb@lakesidelibrary.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_b2bbd01b46"
+
+--=_mix_b2bbd01b46
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Quinn,
+
+The agenda is attached. The room link for Thursday is https://meet.orchardcloud.example/room/2876
+
+Jonas
+--=_mix_b2bbd01b46
+Content-Type: application/pdf; name="agenda.pdf"
+Content-Disposition: attachment; filename="agenda.pdf"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IGFnZW5kYS5wZGYNCg==
+--=_mix_b2bbd01b46--

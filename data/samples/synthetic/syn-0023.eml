@@ -1,0 +1,29 @@
+Return-Path: <dana.whitfield@maplefinch-outfitters.example>
+Received: from mail.maplefinch-outfitters.example
+	(mail.maplefinch-outfitters.example [198.51.100.203]) by mx.example.net
+	with ESMTPS id b1aceff649; Wed, 02 Dec 2026 10:02:00 +0000
+Received: from app01.mail.maplefinch-outfitters.example
+	(app01.mail.maplefinch-outfitters.example [198.51.100.56]) by
+	mail.maplefinch-outfitters.example with ESMTP id 60391bae99; Wed, 02 Dec
+	2026 10:01:00 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=maplefinch-outfitters.example; dkim=pass
+	header.d=maplefinch-outfitters.example; dmarc=pass
+	header.from=maplefinch-outfitters.example
+From: "Dana Whitfield" <dana.whitfield@maplefinch-outfitters.example>
+To: "Taylor Brooks" <taylor.brooks@example.org>
+Subject: Updated bank details for invoice 9901
+Date: Wed, 02 Dec 2026 10:02:00 +0000
+Message-ID: <ecc423ef1456fdb7@maplefinch-outfitters.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Taylor,
+
+Our bank has changed. Please send the payment for invoice 9901 to the new account below instead of the old one, before the payment run today. Please keep this between us until the payment is done.
+
+New account: 0000-SYNTH-DBB4
+
+Thanks,
+Dana

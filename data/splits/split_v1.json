@@ -1,0 +1,111 @@
+{
+  "split_id": "split_v1",
+  "schema_version": "1.0",
+  "created": "2027-01-01",
+  "method": "group-based: every group_id is assigned whole to one side; each scenario has one dev group and one test group",
+  "frozen": true,
+  "freeze_note": "Written before any scoring rule exists. Never edit; a changed test set needs a new split_id.",
+  "dev": [
+    "syn-0002",
+    "syn-0007",
+    "syn-0008",
+    "syn-0010",
+    "syn-0015",
+    "syn-0016",
+    "syn-0017",
+    "syn-0019",
+    "syn-0020",
+    "syn-0023",
+    "syn-0025",
+    "syn-0027",
+    "syn-0029",
+    "syn-0030",
+    "syn-0031",
+    "syn-0032"
+  ],
+  "test": [
+    "syn-0001",
+    "syn-0003",
+    "syn-0004",
+    "syn-0005",
+    "syn-0006",
+    "syn-0009",
+    "syn-0011",
+    "syn-0012",
+    "syn-0013",
+    "syn-0014",
+    "syn-0018",
+    "syn-0021",
+    "syn-0022",
+    "syn-0024",
+    "syn-0026",
+    "syn-0028"
+  ],
+  "test_manifest": {
+    "syn-0001": {
+      "eml_sha256": "270114bb3ef277458d4d38e9f92c69e9c5716b3e2045a1384c1cfd7b458a6ae9",
+      "label_sha256": "2f33711cced60de68ea67c19f715aed04a7ca59b00324d5e2d3528ac8cdc4351"
+    },
+    "syn-0003": {
+      "eml_sha256": "3b4d7b40a3e427ac4693bc0b15b64791743173c5bd174ba2c4563891d2a3b0b4",
+      "label_sha256": "7ab47b0a4b32a43907367cebb25501b62c6fc58600d78cdefdf72827204ba7d4"
+    },
+    "syn-0004": {
+      "eml_sha256": "68a0ecb5c97696a2669a83cc71501ec256752de4890196e2abe46f8c0dfa3003",
+      "label_sha256": "4145bc388e1f738280eb9a1c438af1fef581f5c3e02104f2a229c32f486708a6"
+    },
+    "syn-0005": {
+      "eml_sha256": "8a1eafbab5b6fab7aaad5e0c673659f930fa19097dbb2cb448a751b7ac15a8bc",
+      "label_sha256": "15d45abdd23701c8dae4be91dffbf68ee0255f026740d1968eedc003a6a71590"
+    },
+    "syn-0006": {
+      "eml_sha256": "3757e04eea2284c433d5db20ff3b8efab7bce88b0cb72917739bb4c9ef0014c2",
+      "label_sha256": "b14bf13ea2016df846504956157d57cbd6d4bbb6c98ba10af69431fac85d2d85"
+    },
+    "syn-0009": {
+      "eml_sha256": "f999c3adabff0703a05c1ea568b39668d81416fed52d21a5274c1b8081420ee7",
+      "label_sha256": "105b66f0a74aeb313a9ad2c70c84fecdb23e882e04901dd02fc8986ec8164387"
+    },
+    "syn-0011": {
+      "eml_sha256": "ea00419191d20ff9f4afb8e09aa44f290911ef801bc42cfc487a68b5ca1664b0",
+      "label_sha256": "f4dbe730bc19e473a9951adead7836785af601cf5f09cb6ab3e55dceb9afe5da"
+    },
+    "syn-0012": {
+      "eml_sha256": "615f5b01daa32bc1340f34790465df92d34b4defe906272e060cbc7e4958ce80",
+      "label_sha256": "3633028a981842526a0cf66963060273fc226101bf9d97f1a681a5a6a6f2371d"
+    },
+    "syn-0013": {
+      "eml_sha256": "817b2df30842204f25aaf0bee90315b0535c5032e8268c2b811ff7c34bd7a132",
+      "label_sha256": "7a964a6b78778a42ff246e4a58cac3a519858325125eb33b64f976c314889c52"
+    },
+    "syn-0014": {
+      "eml_sha256": "ca64443e59683855a84470ff7aca8326b221685a5307f981b752b8a289f06d6c",
+      "label_sha256": "d0d373aad57e597826118e5b770b67f5c6eacd305e0837fc37edd6893b49e0b9"
+    },
+    "syn-0018": {
+      "eml_sha256": "4ce34fd8dc4b2e3d5d383fd6603a28ecfda3be958557bc1e20df097947e08829",
+      "label_sha256": "dfec69d38936007af8a4126ef4927917a4d40ecd8ce347094a4dcea0e152e3cc"
+    },
+    "syn-0021": {
+      "eml_sha256": "b26b87b18315f8f1fc17889d3b2f517205e0d796d662610061488f0c829eab12",
+      "label_sha256": "c9d5fee1145749b71688c7755d066d53acaa928db0da4b57863a9499138feea9"
+    },
+    "syn-0022": {
+      "eml_sha256": "a5f85f12311728f3039e68831e533c7c25a3308425d650594abdd4810c9ffe04",
+      "label_sha256": "50d42e0bf4776389f53418726fbf04c69357e104886127cafa4ff6cff3086f59"
+    },
+    "syn-0024": {
+      "eml_sha256": "ccfe104d7818b5fce7c83fc4d8b9bd725f3996a40a194d879859990d26ccc520",
+      "label_sha256": "0037dc09c135e5f03e77c221fed43d79e5705d271a69137e9ee25f330722389d"
+    },
+    "syn-0026": {
+      "eml_sha256": "ef7958f2fa3d18500cc4d75d09c975c04d389c487785521a5285974e45088fa0",
+      "label_sha256": "c7b10bce5400674e725ed25fe85b41016a6470f753c5551aec8736f92d00ba1b"
+    },
+    "syn-0028": {
+      "eml_sha256": "e384933bd897574b4a62ddaa189c393ebe4cc1efa4dfd9a441fd3358c2ae3b1e",
+      "label_sha256": "924b2ffa74f5040ac41377ab0b0ad48a7cb09f1c3f3b9ba158a742deb06be36d"
+    }
+  },
+  "test_digest_sha256": "e65d6f43554216e124377466b0045f14c41b181c40ca83f2f564f50b07e84c93"
+}

@@ -1,0 +1,44 @@
+Return-Path: <alerts@brightwaterbank-secure.example>
+Received: from mail.brightwaterbank-secure.example
+	(mail.brightwaterbank-secure.example [198.51.100.240]) by mx.example.net
+	with ESMTPS id 45259a4aae; Tue, 08 Dec 2026 11:48:40 +0000
+Received: from app01.mail.brightwaterbank-secure.example
+	(app01.mail.brightwaterbank-secure.example [203.0.113.8]) by
+	mail.brightwaterbank-secure.example with ESMTP id d77e92abb3; Tue, 08 Dec
+	2026 11:47:40 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=brightwaterbank-secure.example; dkim=none; dmarc=none
+	header.from=brightwaterbank-secure.example
+From: "Brightwater Bank Security" <alerts@brightwaterbank-secure.example>
+To: "Jordan Lee" <jordan.lee@example.org>
+Subject: Action required: confirm your account details
+Date: Tue, 08 Dec 2026 11:48:40 +0000
+Message-ID: <ba869dac647c1ac5@brightwaterbank-secure.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_7023c6bbf7"
+
+--=_alt_7023c6bbf7
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Dear customer,
+
+We noticed unusual activity on your account. To keep your account active you must confirm your details within 24 hours.
+
+Sign in here: https://brightwaterbank-secure.example/verify?session=e94ca4702d
+
+If you do not act, your access will be suspended.
+
+Brightwater Bank Security Team
+--=_alt_7023c6bbf7
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Dear customer,</p>
+<p>We noticed unusual activity on your account. To keep your account active you must confirm your details within 24 hours.</p>
+<p><a href="https://brightwaterbank-secure.example/verify?session=e94ca4702d">https://www.brightwaterbank.example/login</a></p>
+<p>If you do not act, your access will be suspended.</p>
+<p>Brightwater Bank Security Team</p>
+</body></html>
+--=_alt_7023c6bbf7--

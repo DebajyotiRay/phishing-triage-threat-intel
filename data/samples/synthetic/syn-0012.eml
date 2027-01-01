@@ -1,0 +1,24 @@
+Return-Path: <accounts@cedarline.example>
+Received: from mail.cedarline.example (mail.cedarline.example
+	[198.51.100.176]) by mx.example.net with ESMTPS id 79bb6aefe1; Sun, 13 Dec
+	2026 12:46:42 +0000
+Received: from app01.mail.cedarline.example (app01.mail.cedarline.example
+	[198.51.100.52]) by mail.cedarline.example with ESMTP id a1ca159557; Sun,
+	13 Dec 2026 12:45:42 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=cedarline.example; dkim=pass header.d=cedarline.example;
+	dmarc=pass header.from=cedarline.example
+From: "Cedarline Logistics" <accounts@cedarline.example>
+To: "Taylor Brooks" <taylor.brooks@example.org>
+Subject: Reset your Cedarline password
+Date: Sun, 13 Dec 2026 12:46:42 +0000
+Message-ID: <f88341b1f56e0d8b@cedarline.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+We received a request to reset your password. Use the link below within 1 hour. If you did not ask for this, ignore this message.
+
+https://account.cedarline.example/reset?token=aa44e439be
+
+Cedarline Logistics

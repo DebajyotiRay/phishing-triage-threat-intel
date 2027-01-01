@@ -1,0 +1,22 @@
+Return-Path: <mailer@bulkmail-relay.example>
+Received: from bulkmail-relay.example (bulkmail-relay.example
+	[198.51.100.174]) by mx.example.net with ESMTPS id b7292cb1ee; Tue, 15 Dec
+	2026 16:44:29 +0000
+Received: from app01.bulkmail-relay.example (app01.bulkmail-relay.example
+	[203.0.113.16]) by bulkmail-relay.example with ESMTP id 6972db269e; Tue, 15
+	Dec 2026 16:43:29 +0000
+Authentication-Results: mx.example.net; spf=fail
+	smtp.mailfrom=bulkmail-relay.example; dkim=none; dmarc=fail
+	header.from=cedarline.example
+From: "Cedarline IT Service Desk" <servicedesk@cedarline.example>
+To: "Casey Patel" <casey.patel@example.net>
+Subject: Mailbox storage full
+Date: Tue, 15 Dec 2026 16:44:29 +0000
+Message-ID: <660107ce1480f2f8@bulkmail-relay.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Your mailbox is almost full and will stop receiving mail today. Reply with your username and current password so we can move your mailbox to the new server.
+
+IT Service Desk

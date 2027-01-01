@@ -1,0 +1,23 @@
+Return-Path: <morgan.ellis@orchardc1oud.example>
+Received: from mail.orchardc1oud.example (mail.orchardc1oud.example
+	[203.0.113.226]) by mx.example.net with ESMTPS id d8aaf0326c; Wed, 16 Dec
+	2026 08:52:49 +0000
+Received: from app01.mail.orchardc1oud.example
+	(app01.mail.orchardc1oud.example [192.0.2.161]) by
+	mail.orchardc1oud.example with ESMTP id 0a53c5e9b4; Wed, 16 Dec 2026
+	08:51:49 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=orchardc1oud.example; dkim=none; dmarc=none
+	header.from=orchardc1oud.example
+From: "Morgan Ellis" <morgan.ellis@orchardc1oud.example>
+To: "Taylor Brooks" <taylor.brooks@example.net>
+Subject: Quick favour, are you at your desk?
+Date: Wed, 16 Dec 2026 08:52:49 +0000
+Message-ID: <987e22cd650468b3@orchardc1oud.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Taylor, are you available? I need you to handle a payment today and I am in meetings so email only. Reply as soon as you see this.
+
+Morgan

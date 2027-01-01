@@ -1,0 +1,26 @@
+Return-Path: <priya.nair@orchardcloud.example>
+Received: from mail.orchardcloud.example (mail.orchardcloud.example
+	[192.0.2.68]) by mx.example.net with ESMTPS id 8493520ee0; Thu, 10 Dec 2026
+	13:46:44 +0000
+Received: from app01.mail.orchardcloud.example
+	(app01.mail.orchardcloud.example [192.0.2.203]) by
+	mail.orchardcloud.example with ESMTP id 01d859ed12; Thu, 10 Dec 2026
+	13:45:44 +0000
+From: "Priya Nair" <priya.nair@orchardcloud.example>
+To: "Sam Okafor" <sam.okafor@example.net>
+Subject: Fwd: portal update
+Date: Thu, 10 Dec 2026 13:46:44 +0000
+Message-ID: <4d8ccaa965b6ae18@orchardcloud.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Sam,
+
+Forwarding this from the supplier. Can you check the link and tell me if it is the right portal?
+
+---------- Forwarded message ----------
+From: Accounts <accounts@maplefinch.example>
+Subject: Portal update
+
+Please use the supplier portal to confirm your details: https://portal.maplefinch.example/confirm/aaf2a27049

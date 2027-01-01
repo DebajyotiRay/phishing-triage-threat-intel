@@ -1,0 +1,37 @@
+Return-Path: <accounts@pinecrestpayroll-billing.example>
+Received: from out.pinecrestpayroll-billing.example
+	(out.pinecrestpayroll-billing.example [192.0.2.129]) by mx.example.net with
+	ESMTPS id 589f03f130; Sat, 19 Dec 2026 17:23:57 +0000
+Received: from app01.out.pinecrestpayroll-billing.example
+	(app01.out.pinecrestpayroll-billing.example [198.51.100.167]) by
+	out.pinecrestpayroll-billing.example with ESMTP id fc52c72990; Sat, 19 Dec
+	2026 17:22:57 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=pinecrestpayroll-billing.example; dkim=none; dmarc=none
+	header.from=pinecrestpayroll-billing.example
+From: "Pinecrest Billing" <accounts@pinecrestpayroll-billing.example>
+To: "Sam Okafor" <sam.okafor@example.com>
+Subject: Invoice 3676 attached
+Date: Sat, 19 Dec 2026 17:23:57 +0000
+Message-ID: <0dc5f3670b478e48@pinecrestpayroll-billing.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_d5fd1e4440"
+
+--=_mix_d5fd1e4440
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+Please find invoice 3676 attached. Payment is due today.
+
+Regards,
+Billing Department
+--=_mix_d5fd1e4440
+Content-Type: application/octet-stream; name="invoice_3676.pdf.exe"
+Content-Disposition: attachment; filename="invoice_3676.pdf.exe"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IGludm9pY2VfMzY3Ni5wZGYuZXhl
+DQo=
+--=_mix_d5fd1e4440--

@@ -1,0 +1,5 @@
+# Synthetic email fixtures are hash-checked. Git must never change their bytes
+# (no line-ending conversion on any platform).
+data/samples/synthetic/*.eml -text
+data/labels/*.json text eol=lf
+data/splits/*.json text eol=lf
