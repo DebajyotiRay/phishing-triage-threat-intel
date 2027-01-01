@@ -18,13 +18,13 @@ There are two kinds of sample. They are handled very differently.
 ## 1. Real samples
 
 1. **Download only after the terms are recorded** in `docs/datasets.md` and the user has said go.
-2. **Store only under `data/raw/<source-name>/`.** That folder is git-ignored. Unpack on drive E:, never on C:. Keep a short `SOURCE.txt` next to each download with the source, download date, archive SHA-256 and the terms as read on that day. It stays local.
+2. **Store only under `data/raw/<source-name>/`, as downloaded archives.** That folder is git-ignored. **Do not unpack or open them.** `scripts/real_corpus.py` reads an archive as plain bytes in memory and never extracts it (`docs/real_data_guide.md`). Keep the source, download date, archive SHA-256 (the script prints it) and the terms as read on that day in the local notes.
 3. **Never open a real sample in a mail client, browser or Office program, and never double-click one.** Open files in a plain text editor, or let the analyzer read them. Do not put them in any mail folder. The SpamAssassin page itself warns against sending its messages into a live email system.
 4. **Never forward, upload or paste** a real sample, or any part of it, into a mail system, an online scanner, a chat or an issue tracker (SEC-07).
 5. **Never execute or extract attachments** (SEC-02). The analyzer reports name, type, size and SHA-256 only. Antivirus software may quarantine some files. That is expected; do not switch antivirus off or add exclusions.
 6. **Real-sample runs use offline mode.** No threat-intelligence lookups, because they would send real indicators to third parties and use up free-tier quotas.
 7. **What may be published from a real-sample run:** counts, class sizes, rates, confusion matrices and per-source summaries. Each number comes from a run that can be repeated with a documented command (EVAL-03).
-   **What may not be published:** message text, subjects, senders, recipients, URLs, IP addresses, attachment names, hashes of individual messages, message identifiers, screenshots of a message, or a per-message feature file. Quoting even one line is not allowed.
+   **What may not be published:** message text, subjects, senders, recipients, URLs, IP addresses, attachment names, hashes of individual messages (the local manifest holds them and never leaves the machine), message identifiers, screenshots of a message, or a per-message feature file. Quoting even one line is not allowed.
 8. **Deduplicate before splitting.** Remove exact duplicates by SHA-256 of the raw message, then split by source group or time (ML-02).
 9. **Stop using a corpus and delete its folder** if its terms change, or if you find the terms do not allow this use.
 10. **Licence notes travel with the numbers.** A report that uses Phishing Pot cites it and states the CC BY-NC 4.0 licence.

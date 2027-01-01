@@ -4,7 +4,7 @@
 **Status:** DRAFT v0.1 for review (Phase 2, part A), 2027-01-01
 **Satisfies:** DATA-06 (record source, terms, collection date, format and label quality before use).
 
-**Nothing has been downloaded.** Every fact below comes from a web page or paper read between
+**Nothing had been downloaded when sections 1 to 7 were written.** Section 8 records the Tier B decision of 2027-01-01 and what was re-checked. Every fact in sections 1 to 7 comes from a web page or paper read between
 2026-12-30 and 2027-01-01. None of it has been checked against the data itself. Where a page did not show
 something, this file says "not seen" instead of guessing.
 
@@ -106,7 +106,7 @@ Recorded in the tracker as D23 to D27:
 Proposed Tier B design, to be confirmed in Phase 7 or 12 and not binding yet:
 - Report results per source, with a "confound probe": a model that sees only trivial features (date year, whether the message has an HTML part, number of `Received` lines). If that probe separates the classes well, the comparison is confounded and the report says so.
 - Phishing Pot sample dates are not known. Count them on download before making any "same era" claim.
-- Nothing is downloaded until the user says go.
+- Nothing is downloaded until the user says go. **The user said go on 2027-01-01** (section 8).
 
 ## 6. Not verified (do before any download)
 
@@ -121,3 +121,19 @@ Proposed Tier B design, to be confirmed in Phase 7 or 12 and not binding yet:
 
 Source pages, with the date of the page copy where the tool showed one: Phishing Pot README (2026-10-28) and LICENSE (2026-11-03); Zenodo record 8339691 (2026-12-30); SpamAssassin public corpus readme (2026-12-31); CMU Enron page (2026-12-31).
 Search results and papers: the Nazario directory index; arXiv 2408.08967, 2507.17978, 1506.00037 and 2602.22250; the SpamAssassin phishing-plugin manual; the OpenPhish academic-use page; a University of Washington page with the TREC agreement; a Cambridge Cybercrime Centre talk; the Phishing.Database repository page; the TExtPhish dataset page.
+
+## 8. Tier B decision and re-checks (Phase 2c, 2027-01-01)
+
+**Decision (D41).** The user's goal is to show that the finished project works on real phishing emails. Synthetic samples cannot support that claim, so Tier B is now in scope: a local-only, held-out set of real mail, split and frozen by hash before any detection rule is written. Method and safety design: `docs/real_data_guide.md`.
+
+**What will be downloaded (D44).**
+- Phishing Pot: the repository as one `.zip`. Label by source: malicious.
+- SpamAssassin ham: `20030228_easy_ham.tar.bz2`, `20030228_easy_ham_2.tar.bz2`, `20030228_hard_ham.tar.bz2`. Label by source: benign.
+- Not downloaded: any spam archive; the `20021010` archives; Nazario (terms still not seen); everything else in section 1.
+
+**Re-checked on 2027-01-01 (the tool showed page copies; dates given where shown).**
+- SpamAssassin directory listing (copy dated 2026-12-29): 11 files, no checksums or signatures. Ham archives listed: `20021010_easy_ham` (1.6M), `20030228_easy_ham` (1.5M), `20030228_easy_ham_2` (1.0M), `20021010_hard_ham` (1.0M), `20030228_hard_ham` (1.0M). Sizes are rounded by the listing.
+- SpamAssassin readme: easy_ham 2,500, hard_ham 250, easy_ham_2 1,400 messages; "Copyright for the text in the messages remains with the original senders."; "do NOT send these emails into a live email system"; messages are named by a message number and their MD5 checksum; the page mentions no extra file. It does not say how the `20021010` and `20030228` versions relate, which is why only the `20030228` ones are used.
+- Phishing Pot: the README page shows no licence name and links to a LICENSE file. The LICENSE page (copy dated 2026-11-03) shows CC BY-NC 4.0. GitHub's own label for it is "other" in a third-party index, which fits a licence GitHub does not classify. The live file was not re-read. Size about 115 MB in that index (date not seen). The README asks for `.eml` files and shows an `email` folder. It has no malware-handling warning, so every sample is treated as live.
+
+**Still not verified.** Whether the `20021010` and `20030228` easy_ham files overlap; how many Phishing Pot messages are ordinary spam; the dates of the Phishing Pot samples; the live Phishing Pot LICENSE text; whether a downloaded archive is unaltered (no checksums are published). The inventory on your machine answers the counts and the years; the rest stays open and is stated in the report.
