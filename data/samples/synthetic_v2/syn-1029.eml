@@ -1,0 +1,35 @@
+Return-Path: <accounts@pinecrestpayroll-billing.example>
+Received: from out.pinecrestpayroll-billing.example
+	(out.pinecrestpayroll-billing.example [203.0.113.248]) by mx.example.net
+	with ESMTPS id c5efce6bf2; Mon, 07 Dec 2026 17:50:32 +0000
+Received: from app01.out.pinecrestpayroll-billing.example
+	(app01.out.pinecrestpayroll-billing.example [192.0.2.8]) by
+	out.pinecrestpayroll-billing.example with ESMTP id 6283870064; Mon, 07 Dec
+	2026 17:49:32 +0000
+From: "Pinecrest Billing" <accounts@pinecrestpayroll-billing.example>
+To: "Jordan Lee" <jordan.lee@example.org>
+Subject: Invoice 6962 attached
+Date: Mon, 07 Dec 2026 17:50:32 +0000
+Message-ID: <0ad74889dab2716a@pinecrestpayroll-billing.example>
+List-Unsubscribe: <mailto:unsubscribe@pinecrestpayroll-billing.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_08b0cfc63f"
+
+--=_mix_08b0cfc63f
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+Please find invoice 6962 attached. Payment is due today.
+
+Regards,
+Billing Department
+--=_mix_08b0cfc63f
+Content-Type: application/octet-stream; name="invoice_6962.pdf.exe"
+Content-Disposition: attachment; filename="invoice_6962.pdf.exe"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IGludm9pY2VfNjk2Mi5wZGYuZXhl
+DQo=
+--=_mix_08b0cfc63f--

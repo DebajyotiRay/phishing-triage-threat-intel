@@ -1,0 +1,1292 @@
+{
+  "dataset_id": "phishing-triage-synthetic",
+  "schema_version": "1.0",
+  "attack_version": "v20.2",
+  "generated_by": "scripts/make_fixtures.py",
+  "protected_domains": [
+    "brightwaterbank.example",
+    "cedarline.example",
+    "lakesidelibrary.example",
+    "maplefinch.example",
+    "orchardcloud.example",
+    "pinecrestpayroll.example"
+  ],
+  "protected_names": [
+    "Morgan Ellis"
+  ],
+  "samples": [
+    {
+      "sample_id": "syn-1001",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1001.eml",
+      "sha256": "26ac0a3fe498622e5ceac2247042f7c22a883c3fe92ceee1c3b168be6d0efc8b",
+      "verdict": "malicious",
+      "scenario": "lookalike_domain_bec",
+      "group_id": "g-bec-b",
+      "attack_techniques": [
+        "T1684.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "192.0.2.96",
+          "198.51.100.138"
+        ],
+        "email_addresses": [
+          "morgan.ellis@orchardc1oud.example",
+          "taylor.brooks@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "display_name_impersonation",
+        "payment_request_or_change",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Executive name on a one-character look-alike domain asks for an urgent favour involving a payment."
+    },
+    {
+      "sample_id": "syn-1002",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1002.eml",
+      "sha256": "3d9b3d64ed6c7f05c643c1eacd2beafadf2d4d20be7080c4257a95cea6bd2499",
+      "verdict": "malicious",
+      "scenario": "attachment_double_ext",
+      "group_id": "g-att-a",
+      "attack_techniques": [
+        "T1566.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "198.51.100.251",
+          "198.51.100.54"
+        ],
+        "email_addresses": [
+          "billing@pinecrestpayroll-billing.example",
+          "morgan.diaz@example.net"
+        ],
+        "attachments": [
+          {
+            "filename": "invoice_5608.pdf.exe",
+            "sha256": "19942da8d8d2fc6aecccc4c533ad6ed246e43ec5ea680bd68a38c251e311f621"
+          }
+        ]
+      },
+      "expected_findings": [
+        "risky_attachment_name",
+        "lookalike_sender_domain",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Invoice email from a look-alike billing domain with an attachment named like a PDF but ending in .exe."
+    },
+    {
+      "sample_id": "syn-1003",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1003.eml",
+      "sha256": "073d5ad88995ca2b4bb7f725e05ad5fa0daadef5bf2688af47e578e74a645956",
+      "verdict": "benign",
+      "scenario": "benign_personal_business",
+      "group_id": "g-biz-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "198.51.100.112",
+          "198.51.100.75"
+        ],
+        "email_addresses": [
+          "priya.nair@cedarline.example",
+          "avery.stone@example.com"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Plain person-to-person business note with no links. One copy has no attachment and passing authentication; the other has a PDF of call notes and no authentication header."
+    },
+    {
+      "sample_id": "syn-1004",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1004.eml",
+      "sha256": "899fb5e74cb9f2611ec82418239adb09fcfc56374200711e28350b7e12bf6eeb",
+      "verdict": "benign",
+      "scenario": "benign_newsletter",
+      "group_id": "g-news-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://click.orchardcloud.example/c/e57dd79fdd?ref=email"
+        ],
+        "hostnames": [
+          "click.orchardcloud.example"
+        ],
+        "ips": [
+          "192.0.2.198",
+          "198.51.100.183"
+        ],
+        "email_addresses": [
+          "product@orchardcloud.example",
+          "casey.patel@example.org",
+          "support@orchardcloud.example"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "url_query_string",
+        "url_shortener_or_redirector"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Product update from the company's own domain with click-tracking links on a host it owns. One copy goes through a bulk-mail provider whose domain is in the return path, with DKIM and DMARC aligned with the company; the other is sent directly and carries a Reply-To on the company's own domain."
+    },
+    {
+      "sample_id": "syn-1005",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1005.eml",
+      "sha256": "97f965d80e214f16168104776b03e51c889939de454a4091da0ef0da1eeeabbc",
+      "verdict": "benign",
+      "scenario": "benign_personal_business",
+      "group_id": "g-biz-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "192.0.2.87",
+          "192.0.2.193"
+        ],
+        "email_addresses": [
+          "j.weber@lakesidelibrary.example",
+          "taylor.brooks@example.org"
+        ],
+        "attachments": [
+          {
+            "filename": "agenda.pdf",
+            "sha256": "ac5c66dfdcdd71352d8378b6f0dc9bca7b3245517baf7354d01c15b00587d2e7"
+          }
+        ]
+      },
+      "expected_findings": [
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Meeting note with a plain PDF-named attachment. One copy has a link on a partner host and passing authentication; the other has no link and no authentication header. A link, an attachment or a missing header is not enough to call a message malicious."
+    },
+    {
+      "sample_id": "syn-1006",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1006.eml",
+      "sha256": "ccb1a1ee8c0f0f43c7cbf308337bf9b145b617408912606bb45cc30a4bcf46bc",
+      "verdict": "benign",
+      "scenario": "benign_newsletter",
+      "group_id": "g-news-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://click.orchardcloud.example/c/482554ab55?ref=email"
+        ],
+        "hostnames": [
+          "click.orchardcloud.example"
+        ],
+        "ips": [
+          "192.0.2.193",
+          "192.0.2.222"
+        ],
+        "email_addresses": [
+          "bounce@esp-mail.example",
+          "updates@orchardcloud.example",
+          "morgan.diaz@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "url_query_string",
+        "url_shortener_or_redirector",
+        "sender_returnpath_mismatch"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Product update from the company's own domain with click-tracking links on a host it owns. One copy goes through a bulk-mail provider whose domain is in the return path, with DKIM and DMARC aligned with the company; the other is sent directly and carries a Reply-To on the company's own domain."
+    },
+    {
+      "sample_id": "syn-1007",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1007.eml",
+      "sha256": "57d18e5bb8fc42555572a84cf12f575640efa1795f8dab6ca72b7f8e7fbd2536",
+      "verdict": "suspicious",
+      "scenario": "ambiguous_bulk_or_forwarded",
+      "group_id": "g-amb-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://mf-deals.example/r/6e80e5a75d"
+        ],
+        "hostnames": [
+          "mf-deals.example"
+        ],
+        "ips": [
+          "203.0.113.216",
+          "198.51.100.81"
+        ],
+        "email_addresses": [
+          "members@maplefinch-mail.example",
+          "quinn.harper@example.com"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "urgency_language",
+        "url_shortener_or_redirector",
+        "lookalike_sender_domain"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Promotional mail with a deadline, a redirector link and a sending domain that resembles the brand. Could be a real campaign sent through a marketing domain; cannot be settled without knowing who owns that domain."
+    },
+    {
+      "sample_id": "syn-1008",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1008.eml",
+      "sha256": "9c12e02c5faec155fb43677e007c214199ea4129f399bfa154303314a5cfaa1e",
+      "verdict": "malicious",
+      "scenario": "spoofed_sender_auth_fail",
+      "group_id": "g-spoof-a",
+      "attack_techniques": [
+        "T1684.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://orchardcloud-hr.example/forms/d69400df77"
+        ],
+        "hostnames": [
+          "orchardcloud-hr.example"
+        ],
+        "ips": [
+          "198.51.100.109",
+          "198.51.100.55"
+        ],
+        "email_addresses": [
+          "bounce@relay-mailer.example",
+          "hr-payroll@orchardcloud.example",
+          "taylor.brooks@example.com",
+          "payroll-desk@orchardcloud-hr.example"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_fail_claimed",
+        "sender_returnpath_mismatch",
+        "reply_to_differs_from_from",
+        "credential_or_sensitive_request",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "fail",
+        "dkim": "none",
+        "dmarc": "fail"
+      },
+      "rationale": "Claims to be the organisation's payroll address, but SPF and DMARC fail, the envelope sender is a relay domain, and replies go to a different domain."
+    },
+    {
+      "sample_id": "syn-1009",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1009.eml",
+      "sha256": "97dfba5a6937f8598d00d37c415d05995c3d8bd1b20de0208c6bbfa102a05780",
+      "verdict": "benign",
+      "scenario": "benign_service_notification",
+      "group_id": "g-svc-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://www.brightwaterbank.example/statements"
+        ],
+        "hostnames": [
+          "www.brightwaterbank.example"
+        ],
+        "ips": [
+          "203.0.113.64",
+          "192.0.2.181"
+        ],
+        "email_addresses": [
+          "no-reply@brightwaterbank.example",
+          "jordan.lee@example.org",
+          "support@brightwaterbank.example"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Statement notice from the bank's own domain, with a link to the bank's own site in one copy and no link in the other. The authentication evidence differs between copies: everything passes in one, and the other has no DKIM while DMARC passes through SPF. Same brand as a phishing group, different domain."
+    },
+    {
+      "sample_id": "syn-1010",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1010.eml",
+      "sha256": "c4b4d09063fc328ac9ec1e6df9518cab2efd51bf44d769bc1d0278b36f54ecce",
+      "verdict": "malicious",
+      "scenario": "attachment_double_ext",
+      "group_id": "g-att-b",
+      "attack_techniques": [
+        "T1566.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.85",
+          "192.0.2.55"
+        ],
+        "email_addresses": [
+          "scanner@orchardcloud-docs.example",
+          "avery.stone@example.org"
+        ],
+        "attachments": [
+          {
+            "filename": "scan_2480.docm",
+            "sha256": "251d6a8deb61b7db4866060fae094b9b99e223b95fb389ba1be713b56b1cfdd4"
+          }
+        ]
+      },
+      "expected_findings": [
+        "risky_attachment_name",
+        "lookalike_sender_domain"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Scanner-style email from a look-alike domain with a macro-enabled document attachment and a prompt to enable editing."
+    },
+    {
+      "sample_id": "syn-1011",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1011.eml",
+      "sha256": "b47a4590c7eb7ac47e163aa30fa8c6aae613942d3436556ee2959fea4c4589a3",
+      "verdict": "suspicious",
+      "scenario": "ambiguous_bulk_or_forwarded",
+      "group_id": "g-amb-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://portal.maplefinch.example/confirm/ee7333901e"
+        ],
+        "hostnames": [
+          "portal.maplefinch.example"
+        ],
+        "ips": [
+          "192.0.2.112",
+          "203.0.113.189"
+        ],
+        "email_addresses": [
+          "p.nair@orchardcloud.example",
+          "riley.chen@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Forwarded message with no authentication evidence. The link points at the supplier's own domain, but the original message cannot be checked."
+    },
+    {
+      "sample_id": "syn-1012",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1012.eml",
+      "sha256": "e0c6166af3acf91b6274f130be7aee41dd024cb208137d53e7728c992f1be8af",
+      "verdict": "malicious",
+      "scenario": "spoofed_sender_auth_fail",
+      "group_id": "g-spoof-b",
+      "attack_techniques": [
+        "T1684.002"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.53",
+          "198.51.100.128"
+        ],
+        "email_addresses": [
+          "mailer@bulkmail-relay.example",
+          "helpdesk@cedarline.example",
+          "quinn.harper@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_fail_claimed",
+        "sender_returnpath_mismatch",
+        "credential_or_sensitive_request",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "fail",
+        "dkim": "none",
+        "dmarc": "fail"
+      },
+      "rationale": "Forged help-desk sender: authentication fails, the envelope sender is an unrelated relay, and the message asks for a password."
+    },
+    {
+      "sample_id": "syn-1013",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1013.eml",
+      "sha256": "b0b551119bb56425e9fb485aaec81861913a2e25c3b47a7694531722504ddccb",
+      "verdict": "malicious",
+      "scenario": "credential_link",
+      "group_id": "g-cred-b",
+      "attack_techniques": [
+        "T1566.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://cedarline-delivery.example/pay/2663?r=357b74840f",
+          "https://cedarline-delivery.example/help"
+        ],
+        "hostnames": [
+          "cedarline-delivery.example"
+        ],
+        "ips": [
+          "203.0.113.38",
+          "203.0.113.17"
+        ],
+        "email_addresses": [
+          "tracking@cedarline-delivery.example",
+          "morgan.diaz@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "urgency_language",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "none",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Fake delivery notice from a look-alike domain asks the reader to follow a link and pay a fee; deadline pressure."
+    },
+    {
+      "sample_id": "syn-1014",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1014.eml",
+      "sha256": "4d08ddf1bd6dd65525dd1ce0e80dc64159b6b875759de10db2a7fb30c18f70f7",
+      "verdict": "suspicious",
+      "scenario": "ambiguous_bulk_or_forwarded",
+      "group_id": "g-amb-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://mf-deals.example/r/6a8d55ec26"
+        ],
+        "hostnames": [
+          "mf-deals.example"
+        ],
+        "ips": [
+          "203.0.113.237",
+          "198.51.100.218"
+        ],
+        "email_addresses": [
+          "deals@maplefinch-mail.example",
+          "morgan.diaz@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "urgency_language",
+        "url_shortener_or_redirector",
+        "lookalike_sender_domain"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Promotional mail with a deadline, a redirector link and a sending domain that resembles the brand. Could be a real campaign sent through a marketing domain; cannot be settled without knowing who owns that domain."
+    },
+    {
+      "sample_id": "syn-1015",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1015.eml",
+      "sha256": "d99c0ae35b7a4c5741ac5f9e3ea828f3f85703577d05c79981e6e59653e879e8",
+      "verdict": "malicious",
+      "scenario": "lookalike_domain_bec",
+      "group_id": "g-bec-b",
+      "attack_techniques": [
+        "T1684.001"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://orchardc1oud.example/pay/9357?ref=b805583c17"
+        ],
+        "hostnames": [
+          "orchardc1oud.example"
+        ],
+        "ips": [
+          "203.0.113.70",
+          "203.0.113.141"
+        ],
+        "email_addresses": [
+          "m.ellis@orchardc1oud.example",
+          "avery.stone@example.org",
+          "m.ellis@orchardc1oud-mail.example"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "display_name_impersonation",
+        "payment_request_or_change",
+        "urgency_language",
+        "reply_to_differs_from_from",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Executive name on a one-character look-alike domain asks for an urgent favour involving a payment."
+    },
+    {
+      "sample_id": "syn-1016",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1016.eml",
+      "sha256": "1fc48a2af9ff15fd2bb49378799c74dfdb5a3f74f9f78709117e968f1e839986",
+      "verdict": "malicious",
+      "scenario": "attachment_double_ext",
+      "group_id": "g-att-b",
+      "attack_techniques": [
+        "T1566.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.170",
+          "198.51.100.181"
+        ],
+        "email_addresses": [
+          "copier@orchardcloud-docs.example",
+          "riley.chen@example.org"
+        ],
+        "attachments": [
+          {
+            "filename": "scan_5297.docm",
+            "sha256": "d2672b14f635bc9d6d8f670efafce7d2d2b51ded76c782b0c4f104fd5c0390c0"
+          }
+        ]
+      },
+      "expected_findings": [
+        "risky_attachment_name",
+        "lookalike_sender_domain",
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Scanner-style email from a look-alike domain with a macro-enabled document attachment and a prompt to enable editing."
+    },
+    {
+      "sample_id": "syn-1017",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1017.eml",
+      "sha256": "79c8da292bf89cfd7bf8a73d1222b274fb250832fea31f718995a6fa78caea8f",
+      "verdict": "benign",
+      "scenario": "benign_personal_business",
+      "group_id": "g-biz-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.155",
+          "203.0.113.84"
+        ],
+        "email_addresses": [
+          "p.nair@cedarline.example",
+          "morgan.diaz@example.com"
+        ],
+        "attachments": [
+          {
+            "filename": "call_notes.pdf",
+            "sha256": "f7feb96385be2531bdb00c184b01772a895da0046997d56f189a1ab712d8d5b3"
+          }
+        ]
+      },
+      "expected_findings": [
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Plain person-to-person business note with no links. One copy has no attachment and passing authentication; the other has a PDF of call notes and no authentication header."
+    },
+    {
+      "sample_id": "syn-1018",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1018.eml",
+      "sha256": "badab5a5791ede827fc2e2db09eeff0c22efadb2ce1742cfaee9f3d765271c72",
+      "verdict": "malicious",
+      "scenario": "credential_link",
+      "group_id": "g-cred-a",
+      "attack_techniques": [
+        "T1566.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://brightwaterbank-secure.example/verify?session=dc693443b8",
+          "https://www.brightwaterbank.example/login"
+        ],
+        "hostnames": [
+          "brightwaterbank-secure.example",
+          "www.brightwaterbank.example"
+        ],
+        "ips": [
+          "203.0.113.246",
+          "203.0.113.217"
+        ],
+        "email_addresses": [
+          "security@brightwaterbank-secure.example",
+          "avery.stone@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "display_href_mismatch",
+        "lookalike_sender_domain",
+        "urgency_language",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Link text shows the bank's real site but the link goes to a different, look-alike domain with a session token; urgent account threat."
+    },
+    {
+      "sample_id": "syn-1019",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1019.eml",
+      "sha256": "31d32a33f69b0800011f0fc7195a9934bc31784ae1f1efa9e000de4cb3ee0399",
+      "verdict": "malicious",
+      "scenario": "spoofed_sender_auth_fail",
+      "group_id": "g-spoof-a",
+      "attack_techniques": [
+        "T1684.002"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.82",
+          "198.51.100.155"
+        ],
+        "email_addresses": [
+          "bounce@relay-mailer.example",
+          "payroll@orchardcloud.example",
+          "riley.chen@example.com",
+          "payroll-desk@orchardcloud-hr.example"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_fail_claimed",
+        "sender_returnpath_mismatch",
+        "reply_to_differs_from_from",
+        "credential_or_sensitive_request",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "fail",
+        "dkim": "none",
+        "dmarc": "fail"
+      },
+      "rationale": "Claims to be the organisation's payroll address, but SPF and DMARC fail, the envelope sender is a relay domain, and replies go to a different domain."
+    },
+    {
+      "sample_id": "syn-1020",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1020.eml",
+      "sha256": "c116533a6df9256567a8e01589e8b7c23096064a4887aebf4b3a114e7439f160",
+      "verdict": "malicious",
+      "scenario": "credential_link",
+      "group_id": "g-cred-b",
+      "attack_techniques": [
+        "T1566.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://cedarline-delivery.example/pay/6990?r=7b00e742d6"
+        ],
+        "hostnames": [
+          "cedarline-delivery.example"
+        ],
+        "ips": [
+          "203.0.113.138",
+          "192.0.2.165"
+        ],
+        "email_addresses": [
+          "tracking@cedarline-delivery.example",
+          "sam.okafor@example.com"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "urgency_language",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Fake delivery notice from a look-alike domain asks the reader to follow a link and pay a fee; deadline pressure."
+    },
+    {
+      "sample_id": "syn-1021",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1021.eml",
+      "sha256": "5212bc328da6a53fab34f0dc54c00f7420c23e9fb76df7f7b629db108bca736d",
+      "verdict": "benign",
+      "scenario": "benign_newsletter",
+      "group_id": "g-news-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://events.lakesidelibrary.example/story-time?ref=newsletter",
+          "https://events.lakesidelibrary.example/book-club?ref=newsletter",
+          "https://www.lakesidelibrary.example/hours"
+        ],
+        "hostnames": [
+          "events.lakesidelibrary.example",
+          "www.lakesidelibrary.example"
+        ],
+        "ips": [
+          "192.0.2.75",
+          "198.51.100.3"
+        ],
+        "email_addresses": [
+          "bounce@esp-mail.example",
+          "news@lakesidelibrary.example",
+          "avery.stone@example.org"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "url_query_string",
+        "sender_returnpath_mismatch"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Library newsletter from its own domain with several links on the same organisation's hosts. One copy goes through a bulk-mail provider whose domain is in the return path, with DKIM and DMARC aligned with the library; the other shows SPF soft-fail, as after forwarding, while DKIM and DMARC pass."
+    },
+    {
+      "sample_id": "syn-1022",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1022.eml",
+      "sha256": "4ad22aec0653b3536aad1c3bb58c4cb09fd7cf695cabd92141d806394b5c11d5",
+      "verdict": "benign",
+      "scenario": "benign_newsletter",
+      "group_id": "g-news-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://events.lakesidelibrary.example/story-time?ref=newsletter",
+          "https://events.lakesidelibrary.example/book-club?ref=newsletter",
+          "https://www.lakesidelibrary.example/hours"
+        ],
+        "hostnames": [
+          "events.lakesidelibrary.example",
+          "www.lakesidelibrary.example"
+        ],
+        "ips": [
+          "192.0.2.37",
+          "192.0.2.204"
+        ],
+        "email_addresses": [
+          "events@lakesidelibrary.example",
+          "sam.okafor@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "url_query_string",
+        "auth_fail_claimed"
+      ],
+      "expected_auth_claims": {
+        "spf": "softfail",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Library newsletter from its own domain with several links on the same organisation's hosts. One copy goes through a bulk-mail provider whose domain is in the return path, with DKIM and DMARC aligned with the library; the other shows SPF soft-fail, as after forwarding, while DKIM and DMARC pass."
+    },
+    {
+      "sample_id": "syn-1023",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1023.eml",
+      "sha256": "3deb15a06bbae744125fcb09b6b8ccd48e180d7fb86ccbb015efe1592422c818",
+      "verdict": "malicious",
+      "scenario": "lookalike_domain_bec",
+      "group_id": "g-bec-a",
+      "attack_techniques": [
+        "T1684.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.196",
+          "198.51.100.234"
+        ],
+        "email_addresses": [
+          "dana.whitfield@maplefinch-outfitters.example",
+          "casey.patel@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "payment_request_or_change",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Supplier impersonation from a look-alike domain that passes SPF, and in one copy DKIM and DMARC as well, because the attacker owns that domain; asks to send payment to a new account."
+    },
+    {
+      "sample_id": "syn-1024",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1024.eml",
+      "sha256": "3815b7142105283cbaa342ee801e0ca2f6ff24bda3ff2886a0135e2d2416e37e",
+      "verdict": "benign",
+      "scenario": "benign_personal_business",
+      "group_id": "g-biz-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://meet.orchardcloud.example/room/9639"
+        ],
+        "hostnames": [
+          "meet.orchardcloud.example"
+        ],
+        "ips": [
+          "192.0.2.33",
+          "203.0.113.24"
+        ],
+        "email_addresses": [
+          "jonas.weber@lakesidelibrary.example",
+          "avery.stone@example.com"
+        ],
+        "attachments": [
+          {
+            "filename": "agenda.pdf",
+            "sha256": "ac5c66dfdcdd71352d8378b6f0dc9bca7b3245517baf7354d01c15b00587d2e7"
+          }
+        ]
+      },
+      "expected_findings": [],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Meeting note with a plain PDF-named attachment. One copy has a link on a partner host and passing authentication; the other has no link and no authentication header. A link, an attachment or a missing header is not enough to call a message malicious."
+    },
+    {
+      "sample_id": "syn-1025",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1025.eml",
+      "sha256": "51c86df9a75bb6ebc4dd44e814589303628cf77c200f5fb4e398c3c18ea67379",
+      "verdict": "benign",
+      "scenario": "benign_service_notification",
+      "group_id": "g-svc-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://account.cedarline.example/reset?token=0729530b66"
+        ],
+        "hostnames": [
+          "account.cedarline.example"
+        ],
+        "ips": [
+          "192.0.2.181",
+          "198.51.100.97"
+        ],
+        "email_addresses": [
+          "no-reply@cedarline.example",
+          "quinn.harper@example.org"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "urgency_language",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Password-reset notice from the company's own domain with a time limit. One copy has the reset token in the query string and all authentication passing; the other has the token in the path, no DKIM, and DMARC passing through SPF."
+    },
+    {
+      "sample_id": "syn-1026",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1026.eml",
+      "sha256": "0c62160adcb40c9ff94390b3f3d874d62407f8fd5ae648ca4d0ea8edbb78a648",
+      "verdict": "malicious",
+      "scenario": "spoofed_sender_auth_fail",
+      "group_id": "g-spoof-b",
+      "attack_techniques": [
+        "T1684.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://cedarline-helpdesk.example/migrate/ccac2a7892"
+        ],
+        "hostnames": [
+          "cedarline-helpdesk.example"
+        ],
+        "ips": [
+          "198.51.100.27",
+          "198.51.100.32"
+        ],
+        "email_addresses": [
+          "mailer@bulkmail-relay.example",
+          "servicedesk@cedarline.example",
+          "avery.stone@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_fail_claimed",
+        "sender_returnpath_mismatch",
+        "credential_or_sensitive_request",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "fail",
+        "dkim": "none",
+        "dmarc": "fail"
+      },
+      "rationale": "Forged help-desk sender: authentication fails, the envelope sender is an unrelated relay, and the message asks for a password."
+    },
+    {
+      "sample_id": "syn-1027",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1027.eml",
+      "sha256": "25f24cc8a80ef9fafc7b166a91b97f8e00c550d6d823ca4a8b57c164039bad1b",
+      "verdict": "benign",
+      "scenario": "benign_service_notification",
+      "group_id": "g-svc-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://account.cedarline.example/reset/65a6c90f44"
+        ],
+        "hostnames": [
+          "account.cedarline.example"
+        ],
+        "ips": [
+          "192.0.2.240",
+          "198.51.100.232"
+        ],
+        "email_addresses": [
+          "accounts@cedarline.example",
+          "sam.okafor@example.org"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "pass"
+      },
+      "rationale": "Password-reset notice from the company's own domain with a time limit. One copy has the reset token in the query string and all authentication passing; the other has the token in the path, no DKIM, and DMARC passing through SPF."
+    },
+    {
+      "sample_id": "syn-1028",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1028.eml",
+      "sha256": "2b2ede53afa957c6d186b3ab792923c638cf10b06240a2df377aca84a5335dbe",
+      "verdict": "malicious",
+      "scenario": "lookalike_domain_bec",
+      "group_id": "g-bec-a",
+      "attack_techniques": [
+        "T1684.001"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://maplefinch-outfitters.example/inv/9250"
+        ],
+        "hostnames": [
+          "maplefinch-outfitters.example"
+        ],
+        "ips": [
+          "203.0.113.126",
+          "198.51.100.127"
+        ],
+        "email_addresses": [
+          "d.whitfield@maplefinch-outfitters.example",
+          "taylor.brooks@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "lookalike_sender_domain",
+        "payment_request_or_change",
+        "urgency_language"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "none"
+      },
+      "rationale": "Supplier impersonation from a look-alike domain that passes SPF, and in one copy DKIM and DMARC as well, because the attacker owns that domain; asks to send payment to a new account."
+    },
+    {
+      "sample_id": "syn-1029",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1029.eml",
+      "sha256": "0f3f6ba0351da1e5205f08960f719b6d653153d5113766cc7662969d52c855e2",
+      "verdict": "malicious",
+      "scenario": "attachment_double_ext",
+      "group_id": "g-att-a",
+      "attack_techniques": [
+        "T1566.001"
+      ],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "203.0.113.248",
+          "192.0.2.8"
+        ],
+        "email_addresses": [
+          "accounts@pinecrestpayroll-billing.example",
+          "jordan.lee@example.org"
+        ],
+        "attachments": [
+          {
+            "filename": "invoice_6962.pdf.exe",
+            "sha256": "6767e9d0a480e322efdab9d7ceabda9af77b72591a9d25642c7541b40e19f0c4"
+          }
+        ]
+      },
+      "expected_findings": [
+        "risky_attachment_name",
+        "lookalike_sender_domain",
+        "urgency_language",
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Invoice email from a look-alike billing domain with an attachment named like a PDF but ending in .exe."
+    },
+    {
+      "sample_id": "syn-1030",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1030.eml",
+      "sha256": "a74ee1e05635a999481355e2da56773b6d44398323ab3ae986e5f28a1691fe20",
+      "verdict": "suspicious",
+      "scenario": "ambiguous_bulk_or_forwarded",
+      "group_id": "g-amb-b",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [
+          "https://portal.maplefinch.example/confirm/4ec614ebc3"
+        ],
+        "hostnames": [
+          "portal.maplefinch.example"
+        ],
+        "ips": [
+          "203.0.113.170",
+          "198.51.100.49"
+        ],
+        "email_addresses": [
+          "priya.nair@orchardcloud.example",
+          "riley.chen@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "auth_missing"
+      ],
+      "expected_auth_claims": {
+        "spf": "absent",
+        "dkim": "absent",
+        "dmarc": "absent"
+      },
+      "rationale": "Forwarded message with no authentication evidence. The link points at the supplier's own domain, but the original message cannot be checked."
+    },
+    {
+      "sample_id": "syn-1031",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1031.eml",
+      "sha256": "bd3880288f06cf901349e7d1c2b4b4fced94f00feb285435f36518576d287d51",
+      "verdict": "malicious",
+      "scenario": "credential_link",
+      "group_id": "g-cred-a",
+      "attack_techniques": [
+        "T1566.002"
+      ],
+      "expected_iocs": {
+        "urls": [
+          "https://brightwaterbank-secure.example/verify?session=de6517d325",
+          "https://www.brightwaterbank.example/login"
+        ],
+        "hostnames": [
+          "brightwaterbank-secure.example",
+          "www.brightwaterbank.example"
+        ],
+        "ips": [
+          "192.0.2.52",
+          "198.51.100.32"
+        ],
+        "email_addresses": [
+          "alerts@brightwaterbank-secure.example",
+          "morgan.diaz@example.org"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [
+        "display_href_mismatch",
+        "lookalike_sender_domain",
+        "urgency_language",
+        "url_query_string"
+      ],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "pass",
+        "dmarc": "pass"
+      },
+      "rationale": "Link text shows the bank's real site but the link goes to a different, look-alike domain with a session token; urgent account threat."
+    },
+    {
+      "sample_id": "syn-1032",
+      "schema_version": "1.0",
+      "synthetic": true,
+      "file": "syn-1032.eml",
+      "sha256": "f8ab84b7c0e3d5f1dfc6b012a29fe595cef47d353371fcf2e552d552ca979437",
+      "verdict": "benign",
+      "scenario": "benign_service_notification",
+      "group_id": "g-svc-a",
+      "attack_techniques": [],
+      "expected_iocs": {
+        "urls": [],
+        "hostnames": [],
+        "ips": [
+          "198.51.100.56",
+          "192.0.2.242"
+        ],
+        "email_addresses": [
+          "statements@brightwaterbank.example",
+          "morgan.diaz@example.net"
+        ],
+        "attachments": []
+      },
+      "expected_findings": [],
+      "expected_auth_claims": {
+        "spf": "pass",
+        "dkim": "none",
+        "dmarc": "pass"
+      },
+      "rationale": "Statement notice from the bank's own domain, with a link to the bank's own site in one copy and no link in the other. The authentication evidence differs between copies: everything passes in one, and the other has no DKIM while DMARC passes through SPF. Same brand as a phishing group, different domain."
+    }
+  ],
+  "dataset_version": "v2",
+  "supersedes": "v1"
+}

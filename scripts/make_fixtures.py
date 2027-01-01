@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """Deterministic generator for the synthetic fixtures (Phase 2, part B).
 
-Writes:
-    data/samples/synthetic/syn-NNNN.eml   the emails (CRLF line endings)
-    data/labels/labels_v1.json            ground-truth labels (DATA-01, DATA-02)
-    data/splits/split_v1.json             dev/test split and frozen test manifest
+Writes, for dataset version v1 (deprecated, frozen) and v2 (current):
+    data/samples/synthetic/syn-NNNN.eml      v1 emails (CRLF line endings)
+    data/labels/labels_v1.json               v1 labels (DATA-01, DATA-02)
+    data/splits/split_v1.json                v1 dev/test split and frozen test manifest
+    data/samples/synthetic_v2/syn-1NNN.eml   v2 emails
+    data/labels/labels_v2.json               v2 labels
+    data/splits/split_v2.json                v2 split and frozen test manifest
 
-    python scripts/make_fixtures.py           write the files
-    python scripts/make_fixtures.py --check   compare with the files on disk
+    python scripts/make_fixtures.py                 write both versions
+    python scripts/make_fixtures.py --check         compare both with the files on disk
+    python scripts/make_fixtures.py --version v2    only one version (also with --check)
+
+v1 is never edited: its bytes must not change. v2 keeps the same scenarios and
+groups, but rebalances structural features (authentication values, List-Unsubscribe,
+Reply-To, Return-Path, HTML, attachments, URLs) so that no one feature separates
+malicious from benign mail. The reason is in docs/label_schema.md.
 
 Standard library only. The output does not depend on the Python version: the
 messages are assembled by hand, and every "random" choice comes from SHA-256,
@@ -24,6 +33,7 @@ verdict, so the domain suffix cannot leak the label.
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import json
 import re
@@ -423,6 +433,207 @@ GROUPS = [
 
 
 # --------------------------------------------------------------------------
+# Version 2 (split_v2): the same 16 groups with rebalanced structure.
+# A patch replaces the group's variants and may patch the template and the
+# rationale. Anything not patched stays as in v1. Suspicious groups are unchanged.
+# --------------------------------------------------------------------------
+
+def _a(spf, dkim, dmarc, dkim_d=None):
+    return dict(spf=spf, dkim=dkim, dmarc=dmarc, dkim_d=dkim_d)
+
+
+def _html(*paras: str) -> str:
+    return "<html><body>\n" + "\n".join(paras) + "\n</body></html>"
+
+
+_ESP = dict(rp="bounce@esp-mail.example", helo="out.esp-mail.example")
+
+V2_PATCHES = {
+    "g-cred-a": dict(variants=[
+        dict(auth=_a("pass", "pass", "pass", "brightwaterbank-secure.example")),
+        dict(from_addr="security@brightwaterbank-secure.example",
+             list_unsub="unsubscribe@brightwaterbank-secure.example"),
+    ]),
+    "g-cred-b": dict(variants=[
+        dict(auth=_a("pass", "pass", "pass", "cedarline-delivery.example")),
+        dict(list_unsub="unsubscribe@cedarline-delivery.example", auth=_a("none", "none", "none"),
+             html=_html(
+                 "<p>Hello,</p>",
+                 "<p>Your parcel CL-{num} could not be delivered because the address is incomplete. "
+                 "Confirm your address and pay the small redelivery fee to release it.</p>",
+                 "<p><a href=\"https://cedarline-delivery.example/pay/{num}?r={token}\">"
+                 "https://cedarline-delivery.example/pay/{num}?r={token}</a></p>",
+                 "<p><a href=\"https://cedarline-delivery.example/help\">Help</a></p>",
+                 "<p>Parcels not claimed within 3 days are returned.</p>")),
+    ]),
+    "g-att-a": dict(variants=[
+        dict(auth=_a("pass", "pass", "pass", "pinecrestpayroll-billing.example")),
+        dict(from_addr="accounts@pinecrestpayroll-billing.example", auth=None,
+             list_unsub="unsubscribe@pinecrestpayroll-billing.example",
+             findings=["risky_attachment_name", "lookalike_sender_domain", "urgency_language", "auth_missing"]),
+    ]),
+    "g-att-b": dict(variants=[
+        dict(auth=_a("pass", "pass", "pass", "orchardcloud-docs.example")),
+        dict(from_addr="copier@orchardcloud-docs.example", auth=None,
+             list_unsub="unsubscribe@orchardcloud-docs.example",
+             findings=["risky_attachment_name", "lookalike_sender_domain", "auth_missing"]),
+    ]),
+    "g-spoof-a": dict(variants=[
+        dict(),
+        dict(from_addr="hr-payroll@orchardcloud.example",
+             text=("Hello,\n\nWe are updating payroll records. Submit your new bank account details on the "
+                   "payroll form before Friday so your next payment is not delayed.\n\n"
+                   "https://orchardcloud-hr.example/forms/{token}\n\nPayroll Team")),
+    ]),
+    "g-spoof-b": dict(variants=[
+        dict(),
+        dict(from_addr="servicedesk@cedarline.example",
+             text=("Your mailbox is almost full and will stop receiving mail today. Sign in to the migration "
+                   "page with your username and current password so we can move your mailbox to the new "
+                   "server.\n\nhttps://cedarline-helpdesk.example/migrate/{token}\n\nIT Service Desk")),
+    ]),
+    "g-bec-a": dict(
+        rationale=("Supplier impersonation from a look-alike domain that passes SPF, and in one copy DKIM "
+                   "and DMARC as well, because the attacker owns that domain; asks to send payment to a "
+                   "new account."),
+        variants=[
+            dict(),
+            dict(from_addr="d.whitfield@maplefinch-outfitters.example", auth=_a("pass", "none", "none"),
+                 text=("Hi {rcpt_first},\n\nOur bank has changed. Please send the payment for invoice {inv} "
+                       "to the new account shown on the invoice page, before the payment run today. Please "
+                       "keep this between us until the payment is done.\n\n"
+                       "Invoice: https://maplefinch-outfitters.example/inv/{inv}\n\nThanks,\nDana"),
+                 html=_html(
+                     "<p>Hi {rcpt_first},</p>",
+                     "<p>Our bank has changed. Please send the payment for invoice {inv} to the new account "
+                     "shown on the invoice page, before the payment run today. Please keep this between us "
+                     "until the payment is done.</p>",
+                     "<p><a href=\"https://maplefinch-outfitters.example/inv/{inv}\">"
+                     "https://maplefinch-outfitters.example/inv/{inv}</a></p>",
+                     "<p>Thanks,<br>Dana</p>")),
+        ]),
+    "g-bec-b": dict(variants=[
+        dict(),
+        dict(from_addr="m.ellis@orchardc1oud.example", reply_to="m.ellis@orchardc1oud-mail.example",
+             auth=_a("pass", "pass", "pass", "orchardc1oud.example"),
+             text=("{rcpt_first}, are you available? I need you to handle a payment today and I am in "
+                   "meetings so email only. Use this link to authorise it.\n\n"
+                   "https://orchardc1oud.example/pay/{num}?ref={token}\n\nMorgan"),
+             html=_html(
+                 "<p>{rcpt_first}, are you available? I need you to handle a payment today and I am in "
+                 "meetings so email only. Use this link to authorise it.</p>",
+                 "<p><a href=\"https://orchardc1oud.example/pay/{num}?ref={token}\">"
+                 "https://orchardc1oud.example/pay/{num}?ref={token}</a></p>",
+                 "<p>Morgan</p>"),
+             findings=["lookalike_sender_domain", "display_name_impersonation", "payment_request_or_change",
+                       "urgency_language", "reply_to_differs_from_from", "url_query_string"]),
+    ]),
+    "g-news-a": dict(
+        rationale=("Library newsletter from its own domain with several links on the same organisation's "
+                   "hosts. One copy goes through a bulk-mail provider whose domain is in the return path, "
+                   "with DKIM and DMARC aligned with the library; the other shows SPF soft-fail, as after "
+                   "forwarding, while DKIM and DMARC pass."),
+        variants=[
+            dict(**_ESP, findings=["url_query_string", "sender_returnpath_mismatch"]),
+            dict(from_addr="events@lakesidelibrary.example",
+                 auth=_a("softfail", "pass", "pass", "lakesidelibrary.example"),
+                 findings=["url_query_string", "auth_fail_claimed"]),
+        ]),
+    "g-news-b": dict(
+        rationale=("Product update from the company's own domain with click-tracking links on a host it "
+                   "owns. One copy goes through a bulk-mail provider whose domain is in the return path, "
+                   "with DKIM and DMARC aligned with the company; the other is sent directly and carries "
+                   "a Reply-To on the company's own domain."),
+        variants=[
+            dict(**_ESP, findings=["url_query_string", "url_shortener_or_redirector",
+                                   "sender_returnpath_mismatch"]),
+            dict(from_addr="product@orchardcloud.example", reply_to="support@orchardcloud.example"),
+        ]),
+    "g-svc-a": dict(
+        rationale=("Statement notice from the bank's own domain, with a link to the bank's own site in one "
+                   "copy and no link in the other. The authentication evidence differs between copies: "
+                   "everything passes in one, and the other has no DKIM while DMARC passes through SPF. "
+                   "Same brand as a phishing group, different domain."),
+        variants=[
+            dict(reply_to="support@brightwaterbank.example"),
+            dict(from_addr="statements@brightwaterbank.example", auth=_a("pass", "none", "pass"),
+                 text=("Hello {rcpt_first},\n\nYour statement for December is now available. Sign in to the "
+                       "Brightwater Bank website or app to view it. We will never ask for your password by "
+                       "email.\n\nBrightwater Bank"),
+                 html=_html(
+                     "<p>Hello {rcpt_first},</p>",
+                     "<p>Your statement for December is now available. Sign in to the Brightwater Bank "
+                     "website or app to view it. We will never ask for your password by email.</p>",
+                     "<p>Brightwater Bank</p>"),
+                 findings=[]),
+        ]),
+    "g-svc-b": dict(
+        rationale=("Password-reset notice from the company's own domain with a time limit. One copy has the "
+                   "reset token in the query string and all authentication passing; the other has the "
+                   "token in the path, no DKIM, and DMARC passing through SPF."),
+        variants=[
+            dict(),
+            dict(from_addr="accounts@cedarline.example", auth=_a("pass", "none", "pass"),
+                 text=("We received a request to reset your password. Use the link below within 1 hour. If "
+                       "you did not ask for this, ignore this message.\n\n"
+                       "https://account.cedarline.example/reset/{token}\n\nCedarline Logistics"),
+                 html=_html(
+                     "<p>We received a request to reset your password. Use the link below within 1 hour. "
+                     "If you did not ask for this, ignore this message.</p>",
+                     "<p><a href=\"https://account.cedarline.example/reset/{token}\">"
+                     "https://account.cedarline.example/reset/{token}</a></p>",
+                     "<p>Cedarline Logistics</p>"),
+                 findings=["urgency_language"]),
+        ]),
+    "g-biz-a": dict(
+        rationale=("Plain person-to-person business note with no links. One copy has no attachment and "
+                   "passing authentication; the other has a PDF of call notes and no authentication header."),
+        variants=[
+            dict(),
+            dict(from_addr="p.nair@cedarline.example", auth=None,
+                 text=("Hi {rcpt_first},\n\nThanks for your time today. The notes from the call are "
+                       "attached. I will send the updated schedule next week.\n\nBest,\nPriya"),
+                 attachments=[("call_notes.pdf", "application/pdf")], findings=["auth_missing"]),
+        ]),
+    "g-biz-b": dict(
+        rationale=("Meeting note with a plain PDF-named attachment. One copy has a link on a partner host "
+                   "and passing authentication; the other has no link and no authentication header. A "
+                   "link, an attachment or a missing header is not enough to call a message malicious."),
+        variants=[
+            dict(),
+            dict(from_addr="j.weber@lakesidelibrary.example", auth=None,
+                 text=("Hi {rcpt_first},\n\nThe agenda for Thursday is attached. I will send the room link "
+                       "shortly.\n\nJonas"),
+                 findings=["auth_missing"]),
+        ]),
+}
+
+
+def groups_for(version: str) -> list:
+    if version == "v1":
+        return GROUPS
+    out = []
+    for g in GROUPS:
+        patch = V2_PATCHES.get(g["group"])
+        g2 = copy.deepcopy(g)
+        if patch:
+            g2["tpl"] = {**g["tpl"], **patch.get("tpl", {})}
+            g2["variants"] = copy.deepcopy(patch["variants"])
+            if "rationale" in patch:
+                g2["rationale"] = patch["rationale"]
+        out.append(g2)
+    return out
+
+
+VERSIONS = {
+    "v1": dict(samples_dir="data/samples/synthetic", labels="data/labels/labels_v1.json",
+               split="data/splits/split_v1.json", split_id="split_v1", key_prefix="", id_base=0),
+    "v2": dict(samples_dir="data/samples/synthetic_v2", labels="data/labels/labels_v2.json",
+               split="data/splits/split_v2.json", split_id="split_v2", key_prefix="v2:", id_base=1000),
+}
+
+
+# --------------------------------------------------------------------------
 # Message assembly
 # --------------------------------------------------------------------------
 
@@ -531,13 +742,14 @@ def build_message(key: str, spec: dict):
     return data, iocs, claims
 
 
-def build_all() -> dict:
-    """Return {relative_path: bytes} for every generated file."""
+def build_all(version: str = "v1") -> dict:
+    """Return {relative_path: bytes} for every file of one dataset version."""
+    cfg = VERSIONS[version]
     items = []
-    for g in GROUPS:
+    for g in groups_for(version):
         for i, ov in enumerate(g["variants"]):
             spec = {**g["tpl"], **ov}
-            key = f"{g['group']}-{i}"
+            key = f"{cfg['key_prefix']}{g['group']}-{i}"
             data, iocs, claims = build_message(key, spec)
             items.append((key, g, spec, data, iocs, claims))
     items.sort(key=lambda t: hx(t[0] + "id", 16))  # IDs do not follow scenario or split order
@@ -545,8 +757,8 @@ def build_all() -> dict:
     files, records, dev, test = {}, [], [], []
     manifest = {}
     for n, (key, g, spec, data, iocs, claims) in enumerate(items, start=1):
-        sid = f"syn-{n:04d}"
-        files[f"data/samples/synthetic/{sid}.eml"] = data
+        sid = f"syn-{cfg['id_base'] + n:04d}"
+        files[f"{cfg['samples_dir']}/{sid}.eml"] = data
         rec = {
             "sample_id": sid,
             "schema_version": SCHEMA_VERSION,
@@ -579,7 +791,7 @@ def build_all() -> dict:
         "samples": records,
     }
     split = {
-        "split_id": SPLIT_ID,
+        "split_id": cfg["split_id"],
         "schema_version": SCHEMA_VERSION,
         "created": CREATED,
         "method": "group-based: every group_id is assigned whole to one side; each scenario has one dev group and one test group",
@@ -590,13 +802,24 @@ def build_all() -> dict:
         "test_manifest": dict(sorted(manifest.items())),
         "test_digest_sha256": sha256_bytes(canonical(dict(sorted(manifest.items()))).encode("ascii")),
     }
-    files["data/labels/labels_v1.json"] = (json.dumps(labels, indent=2, ensure_ascii=True) + "\n").encode("ascii")
-    files["data/splits/split_v1.json"] = (json.dumps(split, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+    if version == "v2":
+        labels = {**labels, "dataset_version": "v2", "supersedes": "v1"}
+        split = {**split, "dataset_version": "v2", "supersedes": "split_v1",
+                 "supersedes_reason": ("split_v1 is kept unchanged but deprecated: one structural feature "
+                                       "(authentication not all passing) separated malicious from benign "
+                                       "mail perfectly on its test set. See docs/label_schema.md.")}
+    files[cfg["labels"]] = (json.dumps(labels, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+    files[cfg["split"]] = (json.dumps(split, indent=2, ensure_ascii=True) + "\n").encode("ascii")
     return files
 
 
 def main(argv) -> int:
-    files = build_all()
+    versions = list(VERSIONS)
+    if "--version" in argv:
+        versions = [argv[argv.index("--version") + 1]]
+    files = {}
+    for v in versions:
+        files.update(build_all(v))
     if "--check" in argv:
         bad = 0
         for rel, data in files.items():

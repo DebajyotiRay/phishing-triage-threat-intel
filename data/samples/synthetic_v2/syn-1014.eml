@@ -1,0 +1,39 @@
+Return-Path: <deals@maplefinch-mail.example>
+Received: from send.maplefinch-mail.example (send.maplefinch-mail.example
+	[203.0.113.237]) by mx.example.net with ESMTPS id f5962f0b24; Sat, 19 Dec
+	2026 10:20:13 +0000
+Received: from app01.send.maplefinch-mail.example
+	(app01.send.maplefinch-mail.example [198.51.100.218]) by
+	send.maplefinch-mail.example with ESMTP id 448c3b80af; Sat, 19 Dec 2026
+	10:19:13 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=maplefinch-mail.example; dkim=none; dmarc=none
+	header.from=maplefinch-mail.example
+From: "Maple & Finch Deals" <deals@maplefinch-mail.example>
+To: "Morgan Diaz" <morgan.diaz@example.net>
+Subject: 48 hours only: members save 40%
+Date: Sat, 19 Dec 2026 10:20:13 +0000
+Message-ID: <5751925d4fa4e019@maplefinch-mail.example>
+List-Unsubscribe: <mailto:unsubscribe@maplefinch-mail.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_e0a8065919"
+
+--=_alt_e0a8065919
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Members save 40% on outdoor gear for the next 48 hours.
+
+Shop the sale: https://mf-deals.example/r/6a8d55ec26
+
+Maple & Finch Outfitters
+--=_alt_e0a8065919
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Members save 40% on outdoor gear for the next 48 hours.</p>
+<p><a href="https://mf-deals.example/r/6a8d55ec26">Shop the sale</a></p>
+<p>Maple &amp; Finch Outfitters</p>
+</body></html>
+--=_alt_e0a8065919--

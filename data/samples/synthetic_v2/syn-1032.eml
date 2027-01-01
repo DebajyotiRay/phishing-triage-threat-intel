@@ -1,0 +1,38 @@
+Return-Path: <statements@brightwaterbank.example>
+Received: from mail.brightwaterbank.example (mail.brightwaterbank.example
+	[198.51.100.56]) by mx.example.net with ESMTPS id f665412bb3; Fri, 18 Dec
+	2026 11:31:05 +0000
+Received: from app01.mail.brightwaterbank.example
+	(app01.mail.brightwaterbank.example [192.0.2.242]) by
+	mail.brightwaterbank.example with ESMTP id 22d7f824f6; Fri, 18 Dec 2026
+	11:30:05 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=brightwaterbank.example; dkim=none; dmarc=pass
+	header.from=brightwaterbank.example
+From: "Brightwater Bank" <statements@brightwaterbank.example>
+To: "Morgan Diaz" <morgan.diaz@example.net>
+Subject: Your December statement is ready
+Date: Fri, 18 Dec 2026 11:31:05 +0000
+Message-ID: <880037945827d881@brightwaterbank.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_cdf296de14"
+
+--=_alt_cdf296de14
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello Morgan,
+
+Your statement for December is now available. Sign in to the Brightwater Bank website or app to view it. We will never ask for your password by email.
+
+Brightwater Bank
+--=_alt_cdf296de14
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Hello Morgan,</p>
+<p>Your statement for December is now available. Sign in to the Brightwater Bank website or app to view it. We will never ask for your password by email.</p>
+<p>Brightwater Bank</p>
+</body></html>
+--=_alt_cdf296de14--

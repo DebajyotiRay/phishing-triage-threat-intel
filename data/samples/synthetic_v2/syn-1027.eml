@@ -1,0 +1,37 @@
+Return-Path: <accounts@cedarline.example>
+Received: from mail.cedarline.example (mail.cedarline.example [192.0.2.240])
+	by mx.example.net with ESMTPS id 8a12a7ba55; Sun, 06 Dec 2026 09:15:27
+	+0000
+Received: from app01.mail.cedarline.example (app01.mail.cedarline.example
+	[198.51.100.232]) by mail.cedarline.example with ESMTP id db4e7539f8; Sun,
+	06 Dec 2026 09:14:27 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=cedarline.example; dkim=none; dmarc=pass
+	header.from=cedarline.example
+From: "Cedarline Logistics" <accounts@cedarline.example>
+To: "Sam Okafor" <sam.okafor@example.org>
+Subject: Reset your Cedarline password
+Date: Sun, 06 Dec 2026 09:15:27 +0000
+Message-ID: <abf1f2c9d06bd277@cedarline.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_c232109d12"
+
+--=_alt_c232109d12
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+We received a request to reset your password. Use the link below within 1 hour. If you did not ask for this, ignore this message.
+
+https://account.cedarline.example/reset/65a6c90f44
+
+Cedarline Logistics
+--=_alt_c232109d12
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>We received a request to reset your password. Use the link below within 1 hour. If you did not ask for this, ignore this message.</p>
+<p><a href="https://account.cedarline.example/reset/65a6c90f44">https://account.cedarline.example/reset/65a6c90f44</a></p>
+<p>Cedarline Logistics</p>
+</body></html>
+--=_alt_c232109d12--

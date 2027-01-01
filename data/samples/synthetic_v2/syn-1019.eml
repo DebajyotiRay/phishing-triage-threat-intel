@@ -1,0 +1,24 @@
+Return-Path: <bounce@relay-mailer.example>
+Received: from relay-mailer.example (relay-mailer.example [203.0.113.82]) by
+	mx.example.net with ESMTPS id 200f936bd9; Fri, 04 Dec 2026 09:02:31 +0000
+Received: from app01.relay-mailer.example (app01.relay-mailer.example
+	[198.51.100.155]) by relay-mailer.example with ESMTP id 9eaf9038a3; Fri, 04
+	Dec 2026 09:01:31 +0000
+Authentication-Results: mx.example.net; spf=fail
+	smtp.mailfrom=relay-mailer.example; dkim=none; dmarc=fail
+	header.from=orchardcloud.example
+From: "Orchard Cloud Payroll" <payroll@orchardcloud.example>
+To: "Riley Chen" <riley.chen@example.com>
+Reply-To: <payroll-desk@orchardcloud-hr.example>
+Subject: Updated direct deposit form
+Date: Fri, 04 Dec 2026 09:02:31 +0000
+Message-ID: <f53d695c10da635c@relay-mailer.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+We are updating payroll records. Reply to this message with your new bank account details before Friday so your next payment is not delayed.
+
+Payroll Team

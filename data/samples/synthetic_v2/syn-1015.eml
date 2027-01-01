@@ -1,0 +1,39 @@
+Return-Path: <m.ellis@orchardc1oud.example>
+Received: from mail.orchardc1oud.example (mail.orchardc1oud.example
+	[203.0.113.70]) by mx.example.net with ESMTPS id 8ac5f56869; Sat, 12 Dec
+	2026 08:14:26 +0000
+Received: from app01.mail.orchardc1oud.example
+	(app01.mail.orchardc1oud.example [203.0.113.141]) by
+	mail.orchardc1oud.example with ESMTP id c877ac154c; Sat, 12 Dec 2026
+	08:13:26 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=orchardc1oud.example; dkim=pass
+	header.d=orchardc1oud.example; dmarc=pass header.from=orchardc1oud.example
+From: "Morgan Ellis" <m.ellis@orchardc1oud.example>
+To: "Avery Stone" <avery.stone@example.org>
+Reply-To: <m.ellis@orchardc1oud-mail.example>
+Subject: Quick favour, are you at your desk?
+Date: Sat, 12 Dec 2026 08:14:26 +0000
+Message-ID: <3282f14ccbd69560@orchardc1oud.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_c319f2f6d8"
+
+--=_alt_c319f2f6d8
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Avery, are you available? I need you to handle a payment today and I am in meetings so email only. Use this link to authorise it.
+
+https://orchardc1oud.example/pay/9357?ref=b805583c17
+
+Morgan
+--=_alt_c319f2f6d8
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Avery, are you available? I need you to handle a payment today and I am in meetings so email only. Use this link to authorise it.</p>
+<p><a href="https://orchardc1oud.example/pay/9357?ref=b805583c17">https://orchardc1oud.example/pay/9357?ref=b805583c17</a></p>
+<p>Morgan</p>
+</body></html>
+--=_alt_c319f2f6d8--

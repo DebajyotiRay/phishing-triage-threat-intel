@@ -1,0 +1,32 @@
+Return-Path: <scanner@orchardcloud-docs.example>
+Received: from relay.orchardcloud-docs.example
+	(relay.orchardcloud-docs.example [203.0.113.85]) by mx.example.net with
+	ESMTPS id 08523c25f5; Sat, 05 Dec 2026 15:12:10 +0000
+Received: from app01.relay.orchardcloud-docs.example
+	(app01.relay.orchardcloud-docs.example [192.0.2.55]) by
+	relay.orchardcloud-docs.example with ESMTP id 0da507754f; Sat, 05 Dec 2026
+	15:11:10 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=orchardcloud-docs.example; dkim=pass
+	header.d=orchardcloud-docs.example; dmarc=pass
+	header.from=orchardcloud-docs.example
+From: "Document Scanner" <scanner@orchardcloud-docs.example>
+To: "Avery Stone" <avery.stone@example.org>
+Subject: Scanned document 2480
+Date: Sat, 05 Dec 2026 15:12:10 +0000
+Message-ID: <b175b600da808587@orchardcloud-docs.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_cc80d79c57"
+
+--=_mix_cc80d79c57
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Your scanned document is attached. Enable editing to view the content.
+--=_mix_cc80d79c57
+Content-Type: application/vnd.ms-word.document.macroEnabled.12; name="scan_2480.docm"
+Content-Disposition: attachment; filename="scan_2480.docm"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IHNjYW5fMjQ4MC5kb2NtDQo=
+--=_mix_cc80d79c57--

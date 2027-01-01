@@ -1,0 +1,114 @@
+{
+  "split_id": "split_v2",
+  "schema_version": "1.0",
+  "created": "2027-01-01",
+  "method": "group-based: every group_id is assigned whole to one side; each scenario has one dev group and one test group",
+  "frozen": true,
+  "freeze_note": "Written before any scoring rule exists. Never edit; a changed test set needs a new split_id.",
+  "dev": [
+    "syn-1002",
+    "syn-1003",
+    "syn-1007",
+    "syn-1008",
+    "syn-1009",
+    "syn-1014",
+    "syn-1017",
+    "syn-1018",
+    "syn-1019",
+    "syn-1021",
+    "syn-1022",
+    "syn-1023",
+    "syn-1028",
+    "syn-1029",
+    "syn-1031",
+    "syn-1032"
+  ],
+  "test": [
+    "syn-1001",
+    "syn-1004",
+    "syn-1005",
+    "syn-1006",
+    "syn-1010",
+    "syn-1011",
+    "syn-1012",
+    "syn-1013",
+    "syn-1015",
+    "syn-1016",
+    "syn-1020",
+    "syn-1024",
+    "syn-1025",
+    "syn-1026",
+    "syn-1027",
+    "syn-1030"
+  ],
+  "test_manifest": {
+    "syn-1001": {
+      "eml_sha256": "26ac0a3fe498622e5ceac2247042f7c22a883c3fe92ceee1c3b168be6d0efc8b",
+      "label_sha256": "4a9ce795dfd1bc4a090604a625a4f2d9de40b30c764a8e3e5927f24f9cc75a4a"
+    },
+    "syn-1004": {
+      "eml_sha256": "899fb5e74cb9f2611ec82418239adb09fcfc56374200711e28350b7e12bf6eeb",
+      "label_sha256": "ecbbf77ae2071a11934623f83577601a0b346b9de7d09bf07318cf2a96a117dc"
+    },
+    "syn-1005": {
+      "eml_sha256": "97f965d80e214f16168104776b03e51c889939de454a4091da0ef0da1eeeabbc",
+      "label_sha256": "c983555a972705868ee63df058d532c6c753a840fb6c0d19611e442ac95d543f"
+    },
+    "syn-1006": {
+      "eml_sha256": "ccb1a1ee8c0f0f43c7cbf308337bf9b145b617408912606bb45cc30a4bcf46bc",
+      "label_sha256": "f46eba1742df69533ca32ca8b4bc75558dee323a3508676034de47425c045b74"
+    },
+    "syn-1010": {
+      "eml_sha256": "c4b4d09063fc328ac9ec1e6df9518cab2efd51bf44d769bc1d0278b36f54ecce",
+      "label_sha256": "e993e745acbaef02e35cba6efe518bdc1017a0da3c633528c6efd5be4d7eaa6e"
+    },
+    "syn-1011": {
+      "eml_sha256": "b47a4590c7eb7ac47e163aa30fa8c6aae613942d3436556ee2959fea4c4589a3",
+      "label_sha256": "2452cb243a652776217572cb7911fdac1b36b3e86e2f113d3fdeea286fe520ce"
+    },
+    "syn-1012": {
+      "eml_sha256": "e0c6166af3acf91b6274f130be7aee41dd024cb208137d53e7728c992f1be8af",
+      "label_sha256": "325a972f0b2a2318792ddd78226efe7df12c33e954f61c31f4de3decd83e26bd"
+    },
+    "syn-1013": {
+      "eml_sha256": "b0b551119bb56425e9fb485aaec81861913a2e25c3b47a7694531722504ddccb",
+      "label_sha256": "1bc6fd1b2c2561e776938645ff0218e19e6e64975e5734c0e33570af7087e8dc"
+    },
+    "syn-1015": {
+      "eml_sha256": "d99c0ae35b7a4c5741ac5f9e3ea828f3f85703577d05c79981e6e59653e879e8",
+      "label_sha256": "6a677203f2649f489fb38690f2ed7b93f3824c7dd7a5b807a68414880914ac46"
+    },
+    "syn-1016": {
+      "eml_sha256": "1fc48a2af9ff15fd2bb49378799c74dfdb5a3f74f9f78709117e968f1e839986",
+      "label_sha256": "02f03c9420ddd7072808efca1150f19ec4a4fa8b50d76891babcf8c74c19ded7"
+    },
+    "syn-1020": {
+      "eml_sha256": "c116533a6df9256567a8e01589e8b7c23096064a4887aebf4b3a114e7439f160",
+      "label_sha256": "698df34e5ecdca0224aa6287e4c5255869e33bc9acb5b863dd91434b842dbef4"
+    },
+    "syn-1024": {
+      "eml_sha256": "3815b7142105283cbaa342ee801e0ca2f6ff24bda3ff2886a0135e2d2416e37e",
+      "label_sha256": "dfd18029e2ffdd0f250376dedb7c56a018b8c7f374bbb871fed9cd70106f0135"
+    },
+    "syn-1025": {
+      "eml_sha256": "51c86df9a75bb6ebc4dd44e814589303628cf77c200f5fb4e398c3c18ea67379",
+      "label_sha256": "3f8936c3f5266d6c75d1082a720b6a5bf3933bed57d52893a727fe7e10d45161"
+    },
+    "syn-1026": {
+      "eml_sha256": "0c62160adcb40c9ff94390b3f3d874d62407f8fd5ae648ca4d0ea8edbb78a648",
+      "label_sha256": "70b8c341edddb965da61a70ef2007b6061c1cd738f37d0ecb5e04ccfa462c9c5"
+    },
+    "syn-1027": {
+      "eml_sha256": "25f24cc8a80ef9fafc7b166a91b97f8e00c550d6d823ca4a8b57c164039bad1b",
+      "label_sha256": "a2abd9e22b680276bd5d25cd9f71141183eaee2929f54cf507a00507fc7e4dcb"
+    },
+    "syn-1030": {
+      "eml_sha256": "a74ee1e05635a999481355e2da56773b6d44398323ab3ae986e5f28a1691fe20",
+      "label_sha256": "747f6948bedf1c88ade7959fef198bbe1d5da1cabc80518fc6cf9c02bb5d9dc4"
+    }
+  },
+  "test_digest_sha256": "d429e717e0795c344556500c94d90330080b2d407e59aa8622d04703b8fb7052",
+  "dataset_version": "v2",
+  "supersedes": "split_v1",
+  "supersedes_reason": "split_v1 is kept unchanged but deprecated: one structural feature (authentication not all passing) separated malicious from benign mail perfectly on its test set. See docs/label_schema.md."
+}

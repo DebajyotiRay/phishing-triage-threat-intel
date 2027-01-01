@@ -1,0 +1,32 @@
+Return-Path: <p.nair@cedarline.example>
+Received: from mail.cedarline.example (mail.cedarline.example
+	[203.0.113.155]) by mx.example.net with ESMTPS id abb961a679; Fri, 04 Dec
+	2026 11:35:50 +0000
+Received: from app01.mail.cedarline.example (app01.mail.cedarline.example
+	[203.0.113.84]) by mail.cedarline.example with ESMTP id 06b31def3e; Fri, 04
+	Dec 2026 11:34:50 +0000
+From: "Priya Nair" <p.nair@cedarline.example>
+To: "Morgan Diaz" <morgan.diaz@example.com>
+Subject: Notes from today's call
+Date: Fri, 04 Dec 2026 11:35:50 +0000
+Message-ID: <2bde72932d13666e@cedarline.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_500b15b257"
+
+--=_mix_500b15b257
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Morgan,
+
+Thanks for your time today. The notes from the call are attached. I will send the updated schedule next week.
+
+Best,
+Priya
+--=_mix_500b15b257
+Content-Type: application/pdf; name="call_notes.pdf"
+Content-Disposition: attachment; filename="call_notes.pdf"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IGNhbGxfbm90ZXMucGRmDQo=
+--=_mix_500b15b257--

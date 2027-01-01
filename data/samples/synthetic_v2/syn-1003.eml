@@ -1,0 +1,25 @@
+Return-Path: <priya.nair@cedarline.example>
+Received: from mail.cedarline.example (mail.cedarline.example
+	[198.51.100.112]) by mx.example.net with ESMTPS id b56ac7d2be; Thu, 17 Dec
+	2026 11:06:28 +0000
+Received: from app01.mail.cedarline.example (app01.mail.cedarline.example
+	[198.51.100.75]) by mail.cedarline.example with ESMTP id 5c3f6b0025; Thu,
+	17 Dec 2026 11:05:28 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=cedarline.example; dkim=pass header.d=cedarline.example;
+	dmarc=pass header.from=cedarline.example
+From: "Priya Nair" <priya.nair@cedarline.example>
+To: "Avery Stone" <avery.stone@example.com>
+Subject: Notes from today's call
+Date: Thu, 17 Dec 2026 11:06:28 +0000
+Message-ID: <211b60c0c7c2cab6@cedarline.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Avery,
+
+Thanks for your time today. As agreed, I will send the updated schedule next week and you will review the budget figures.
+
+Best,
+Priya

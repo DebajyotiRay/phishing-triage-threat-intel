@@ -28,14 +28,16 @@ data/raw/
 data/downloads/
 data/evaluation/private/
 # Real or downloaded email samples must never be committed. Only synthetic
-# fixtures under data/samples/synthetic/ are allowed.
+# fixtures under data/samples/synthetic/ and data/samples/synthetic_v2/ are allowed.
 data/samples/*
 !data/samples/synthetic/
+!data/samples/synthetic_v2/
 !data/samples/README.md
 *.mbox
 *.pst
 *.eml
 !data/samples/synthetic/*.eml
+!data/samples/synthetic_v2/*.eml
 
 # Logs and local data
 *.log

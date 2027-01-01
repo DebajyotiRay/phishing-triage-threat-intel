@@ -1,0 +1,44 @@
+Return-Path: <events@lakesidelibrary.example>
+Received: from mail.lakesidelibrary.example (mail.lakesidelibrary.example
+	[192.0.2.37]) by mx.example.net with ESMTPS id 3385f8de83; Tue, 22 Dec 2026
+	11:15:26 +0000
+Received: from app01.mail.lakesidelibrary.example
+	(app01.mail.lakesidelibrary.example [192.0.2.204]) by
+	mail.lakesidelibrary.example with ESMTP id f78ebe9720; Tue, 22 Dec 2026
+	11:14:26 +0000
+Authentication-Results: mx.example.net; spf=softfail
+	smtp.mailfrom=lakesidelibrary.example; dkim=pass
+	header.d=lakesidelibrary.example; dmarc=pass
+	header.from=lakesidelibrary.example
+From: "Lakeside Library" <events@lakesidelibrary.example>
+To: "Sam Okafor" <sam.okafor@example.net>
+Subject: Lakeside Library: January events
+Date: Tue, 22 Dec 2026 11:15:26 +0000
+Message-ID: <b2108ba8510380cb@lakesidelibrary.example>
+List-Unsubscribe: <mailto:unsubscribe@lakesidelibrary.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_47417e62a6"
+
+--=_alt_47417e62a6
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+January at Lakeside Library
+
+Story time: https://events.lakesidelibrary.example/story-time?ref=newsletter
+Book club: https://events.lakesidelibrary.example/book-club?ref=newsletter
+Opening hours: https://www.lakesidelibrary.example/hours
+
+See you soon.
+--=_alt_47417e62a6
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<h1>January at Lakeside Library</h1>
+<p><a href="https://events.lakesidelibrary.example/story-time?ref=newsletter">Story time</a></p>
+<p><a href="https://events.lakesidelibrary.example/book-club?ref=newsletter">Book club</a></p>
+<p><a href="https://www.lakesidelibrary.example/hours">Opening hours</a></p>
+<p>See you soon.</p>
+</body></html>
+--=_alt_47417e62a6--

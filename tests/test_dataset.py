@@ -1,6 +1,8 @@
-"""Tests for the synthetic labelled dataset (Phase 2, part B).
+"""Tests for the synthetic labelled dataset (Phase 2).
 
 Covers DATA-01 to DATA-05 and SEC-13. Standard library and pytest only.
+Every general check runs on both dataset versions. v1 is kept unchanged and is
+deprecated; v2 is current. Version-specific tests are at the end.
 """
 from __future__ import annotations
 
@@ -22,9 +24,17 @@ from src import dataset as ds
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# The digest of the frozen test set, written here on purpose: changing the test
+# The digest of each frozen test set, written here on purpose: changing a test
 # set means editing this constant, which shows up in the diff (DATA-05).
-FROZEN_TEST_DIGEST_V1 = "e65d6f43554216e124377466b0045f14c41b181c40ca83f2f564f50b07e84c93"
+FROZEN_TEST_DIGESTS = {
+    "v1": "e65d6f43554216e124377466b0045f14c41b181c40ca83f2f564f50b07e84c93",
+    "v2": "d429e717e0795c344556500c94d90330080b2d407e59aa8622d04703b8fb7052",
+}
+
+# The bar for "no single structural feature separates the classes" on v2. It was
+# fixed before v2 was generated: no one-feature rule may be perfect, and none may
+# score above this on dev, test or all. Always guessing "malicious" scores 0.571.
+SHORTCUT_CAP = 0.80
 
 RESERVED_SUFFIXES = (".example", ".example.com", ".example.net", ".example.org")
 RESERVED_HOSTS = {"example.com", "example.net", "example.org"}
@@ -36,26 +46,53 @@ FAIL_VALUES = {"fail", "softfail", "permerror", "temperror"}
 
 # Label fields and paths that only src/dataset.py may mention (DATA-04).
 FORBIDDEN_IN_ANALYZER = (
-    "data/labels", "labels_v1", "src.dataset", "from .dataset", "import dataset",
-    "expected_findings", "expected_iocs", "expected_auth_claims", "group_id", "split_v1",
+    "data/labels", "labels_v1", "labels_v2", "src.dataset", "from .dataset", "import dataset",
+    "expected_findings", "expected_iocs", "expected_auth_claims", "group_id", "split_v1", "split_v2",
 )
 
 
-@pytest.fixture(scope="module")
-def labels():
-    return ds.load_labels()
+def _load_script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 @pytest.fixture(scope="module")
-def split():
-    return ds.load_split()
+def make_fixtures():
+    return _load_script("make_fixtures")
 
 
 @pytest.fixture(scope="module")
-def parsed(labels):
+def probe():
+    return _load_script("shortcut_probe")
+
+
+@pytest.fixture(scope="module", params=ds.VERSIONS)
+def version(request):
+    return request.param
+
+
+@pytest.fixture(scope="module")
+def labels(version):
+    return ds.load_labels(version)
+
+
+@pytest.fixture(scope="module")
+def split(version):
+    return ds.load_split(version)
+
+
+@pytest.fixture(scope="module")
+def sdir(version):
+    return ds.samples_path(version)
+
+
+@pytest.fixture(scope="module")
+def parsed(labels, sdir):
     out = {}
     for rec in labels["samples"]:
-        raw = (ds.SAMPLES_DIR / rec["file"]).read_bytes()
+        raw = (sdir / rec["file"]).read_bytes()
         out[rec["sample_id"]] = (raw, BytesParser(policy=policy.default).parsebytes(raw))
     return out
 
@@ -71,14 +108,13 @@ def text_parts(msg):
 
 # ----- schema, counts, files ----------------------------------------------
 
-def test_dataset_is_valid(labels, split):
-    assert ds.validate_dataset(labels, split) == []
+def test_dataset_is_valid(labels, split, version):
+    assert ds.validate_dataset(labels, split, version) == []
 
 
 def test_design_counts(labels, split):
     recs = labels["samples"]
     assert len(recs) == 32
-    assert {r["verdict"] for r in recs} == set(ds.VERDICTS)
     counts = {v: sum(r["verdict"] == v for r in recs) for v in ds.VERDICTS}
     assert counts == {"malicious": 16, "suspicious": 4, "benign": 12}
     assert len(split["dev"]) == 16 and len(split["test"]) == 16
@@ -96,8 +132,10 @@ def test_schema_version_and_flags(labels):
         assert re.fullmatch(r"syn-\d{4}", rec["sample_id"])
 
 
-def test_file_names_carry_no_label(labels):
-    for p in ds.SAMPLES_DIR.glob("*.eml"):
+def test_file_names_carry_no_label(sdir):
+    files = list(sdir.glob("*.eml"))
+    assert len(files) == 32
+    for p in files:
         assert re.fullmatch(r"syn-\d{4}\.eml", p.name)
 
 
@@ -110,10 +148,8 @@ def test_emls_use_crlf_only(parsed):
 def test_validate_record_rejects_bad_records(labels):
     good = dict(labels["samples"][0])
     assert ds.validate_record(good) == []
-    bad = dict(good, verdict="evil")
-    assert ds.validate_record(bad)
-    missing = {k: v for k, v in good.items() if k != "scenario"}
-    assert ds.validate_record(missing)
+    assert ds.validate_record(dict(good, verdict="evil"))
+    assert ds.validate_record({k: v for k, v in good.items() if k != "scenario"})
     malicious = next(r for r in labels["samples"] if r["verdict"] == "malicious")
     assert ds.validate_record(dict(malicious, attack_techniques=[]))
     benign = next(r for r in labels["samples"] if r["verdict"] == "benign")
@@ -150,7 +186,7 @@ def test_only_reserved_names_and_documentation_ips(parsed):
             assert any(ipaddress.ip_address(ip) in net for net in DOC_NETS), f"{sid}: {ip}"
 
 
-def test_attachments_hold_only_a_marker(parsed):
+def test_attachments_hold_only_a_marker(labels, parsed):
     found = 0
     for sid, (_raw, msg) in parsed.items():
         for att in msg.iter_attachments():
@@ -158,7 +194,7 @@ def test_attachments_hold_only_a_marker(parsed):
             data = att.get_content()
             assert data.startswith(b"SYNTHETIC FIXTURE - NOT A REAL FILE"), sid
             assert len(data) < 200
-    assert found == 6
+    assert found == sum(len(r["expected_iocs"]["attachments"]) for r in labels["samples"]) >= 6
 
 
 # ----- labels match the files (no silent mislabelling) ---------------------
@@ -167,18 +203,15 @@ def test_expected_fields_match_the_files(labels, parsed):
     for rec in labels["samples"]:
         sid = rec["sample_id"]
         raw, msg = parsed[sid]
-        # authentication claims
         hdr = msg.get("Authentication-Results")
         if hdr is None:
             claims = {"spf": "absent", "dkim": "absent", "dmarc": "absent"}
         else:
             claims = {k: re.search(rf"\b{k}=(\w+)", str(hdr)).group(1) for k in ("spf", "dkim", "dmarc")}
         assert claims == rec["expected_auth_claims"], sid
-        # attachments
         atts = [{"filename": a.get_filename(), "sha256": ds.sha256_bytes(a.get_content())}
                 for a in msg.iter_attachments()]
         assert atts == rec["expected_iocs"]["attachments"], sid
-        # urls, ips, addresses
         urls = []
         for body in text_parts(msg):
             for u in URL_RE.findall(body):
@@ -235,11 +268,8 @@ def test_mechanical_finding_codes_match_the_files(labels, parsed):
 
 # ----- reproducibility ------------------------------------------------------
 
-def test_generator_reproduces_committed_files():
-    spec = importlib.util.spec_from_file_location("make_fixtures", ROOT / "scripts" / "make_fixtures.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    files = mod.build_all()
+def test_generator_reproduces_committed_files(make_fixtures, version):
+    files = make_fixtures.build_all(version)
     assert len(files) == 34
     for rel, data in files.items():
         assert (ROOT / rel).read_bytes() == data, rel
@@ -247,28 +277,27 @@ def test_generator_reproduces_committed_files():
 
 # ----- freeze (DATA-05) ------------------------------------------------------
 
-def test_test_set_is_frozen(labels, split):
-    assert ds.verify_freeze(labels, split) == []
+def test_test_set_is_frozen(labels, split, version):
+    assert ds.verify_freeze(labels, split, version) == []
     assert split["frozen"] is True
-    assert split["test_digest_sha256"] == FROZEN_TEST_DIGEST_V1
+    assert split["test_digest_sha256"] == FROZEN_TEST_DIGESTS[version]
 
 
-def test_freeze_check_detects_an_edited_email(labels, split, tmp_path):
+def test_freeze_check_detects_an_edited_email(labels, split, version, sdir, tmp_path):
     target = tmp_path / "synthetic"
-    shutil.copytree(ds.SAMPLES_DIR, target)
-    sid = split["test"][0]
-    path = target / f"{sid}.eml"
+    shutil.copytree(sdir, target)
+    path = target / f"{split['test'][0]}.eml"
     path.write_bytes(path.read_bytes() + b"x")
-    assert ds.verify_freeze(labels, split, samples_dir=target)
+    assert ds.verify_freeze(labels, split, version, samples_dir=target)
 
 
-def test_freeze_check_detects_an_edited_label(labels, split):
+def test_freeze_check_detects_an_edited_label(labels, split, version):
     tampered = json.loads(json.dumps(labels))
     sid = split["test"][0]
     for rec in tampered["samples"]:
         if rec["sample_id"] == sid:
             rec["verdict"] = "benign" if rec["verdict"] != "benign" else "malicious"
-    assert ds.verify_freeze(tampered, split)
+    assert ds.verify_freeze(tampered, split, version)
 
 
 def test_groups_do_not_straddle_the_split(labels, split):
@@ -282,11 +311,13 @@ def test_groups_do_not_straddle_the_split(labels, split):
 
 # ----- export (DATA-03) ------------------------------------------------------
 
-def test_export_json_and_csv(labels, split, tmp_path):
+def test_export_json_and_csv(labels, split, version, tmp_path):
     jpath = ds.export_json(tmp_path, labels, split)
     cpath = ds.export_csv(tmp_path, labels, split)
+    assert jpath.name == f"dataset_{version}.json" and cpath.name == f"dataset_{version}.csv"
     doc = json.loads(jpath.read_text(encoding="utf-8"))
     assert doc["synthetic"] is True and doc["split_id"] == split["split_id"]
+    assert doc["dataset_version"] == version
     assert len(doc["samples"]) == 32
     assert {s["split"] for s in doc["samples"]} == {"dev", "test"}
     with open(cpath, encoding="utf-8", newline="") as f:
@@ -318,3 +349,64 @@ def test_no_module_except_dataset_mentions_labels():
             if word in text:
                 offenders.append((path.name, word))
     assert offenders == []
+
+
+# ===== version-specific: v1 (deprecated) and v2 (current) ====================
+
+def test_default_version_is_the_current_one():
+    assert ds.DEFAULT_VERSION == "v2"
+
+
+def test_sample_ids_and_emails_are_not_shared_between_versions():
+    ids = {v: {r["sample_id"] for r in ds.load_labels(v)["samples"]} for v in ds.VERSIONS}
+    assert ids["v1"].isdisjoint(ids["v2"])
+    hashes = {v: {r["sha256"] for r in ds.load_labels(v)["samples"]} for v in ds.VERSIONS}
+    assert hashes["v1"].isdisjoint(hashes["v2"]), "an email appears in both versions"
+    assert all(i.startswith("syn-1") for i in ids["v2"])
+
+
+def test_v2_records_what_it_supersedes():
+    labels, split = ds.load_labels("v2"), ds.load_split("v2")
+    assert labels["supersedes"] == "v1" and split["supersedes"] == "split_v1"
+    assert split["supersedes_reason"].strip()
+    assert "supersedes" not in ds.load_labels("v1")
+
+
+def test_v1_shortcut_is_on_record(probe):
+    """v1 is deprecated because one structural feature separated the test set perfectly.
+
+    This pins that fact, so the reason for v2 stays checkable and the probe is
+    shown to detect a real shortcut.
+    """
+    res = probe.probe(probe.load("v1"))
+    best_test, rules = res["best"]["test"]
+    assert best_test == 1.0
+    assert ("auth:all_pass", False) in rules
+    assert res["dev_pick"][1] and all(acc == 1.0 for _rule, acc in res["dev_pick"][1])
+
+
+def test_v2_has_no_structural_shortcut(probe):
+    res = probe.probe(probe.load("v2"))
+    for split in ("dev", "test", "all"):
+        best, _rules = res["best"][split]
+        assert res["perfect"][split] == [], split
+        assert best <= SHORTCUT_CAP, (split, best)
+    for _rule, acc in res["dev_pick"][1]:
+        assert acc <= SHORTCUT_CAP
+
+
+def test_v2_benign_and_malicious_share_the_same_oddities(probe):
+    """The v2 design promise, checked directly: each of these is seen in both classes."""
+    rows = probe.load("v2")
+
+    def count(verdict, name):
+        return sum(bool(r["f"].get(name)) for r in rows if r["verdict"] == verdict)
+
+    for name in ("has_header:list-unsubscribe", "has_header:reply-to", "auth:header_absent",
+                 "auth:any_fail", "returnpath_domain_differs_from_from", "body:has_html",
+                 "body:has_attachment", "body:has_url", "auth:all_pass"):
+        assert count("malicious", name) >= 1, f"no malicious sample has {name}"
+        assert count("benign", name) >= 1, f"no benign sample has {name}"
+    for name in ("body:has_url", "body:has_html", "auth:all_pass", "body:has_attachment"):
+        assert sum(not r["f"].get(name) for r in rows if r["verdict"] == "malicious") >= 1
+        assert sum(not r["f"].get(name) for r in rows if r["verdict"] == "benign") >= 1

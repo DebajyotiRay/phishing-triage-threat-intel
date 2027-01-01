@@ -1,0 +1,28 @@
+Return-Path: <tracking@cedarline-delivery.example>
+Received: from smtp.cedarline-delivery.example
+	(smtp.cedarline-delivery.example [203.0.113.138]) by mx.example.net with
+	ESMTPS id ffcc03c3aa; Sun, 06 Dec 2026 15:31:36 +0000
+Received: from app01.smtp.cedarline-delivery.example
+	(app01.smtp.cedarline-delivery.example [192.0.2.165]) by
+	smtp.cedarline-delivery.example with ESMTP id f5bf919767; Sun, 06 Dec 2026
+	15:30:36 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=cedarline-delivery.example; dkim=pass
+	header.d=cedarline-delivery.example; dmarc=pass
+	header.from=cedarline-delivery.example
+From: "Cedarline Delivery" <tracking@cedarline-delivery.example>
+To: "Sam Okafor" <sam.okafor@example.com>
+Subject: Delivery on hold: action needed for parcel CL-6990
+Date: Sun, 06 Dec 2026 15:31:36 +0000
+Message-ID: <8d2981ad100b736c@cedarline-delivery.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+Your parcel CL-6990 could not be delivered because the address is incomplete. Confirm your address and pay the small redelivery fee to release it.
+
+https://cedarline-delivery.example/pay/6990?r=7b00e742d6
+
+Parcels not claimed within 3 days are returned.

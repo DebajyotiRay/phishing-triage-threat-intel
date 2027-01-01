@@ -1,0 +1,42 @@
+Return-Path: <d.whitfield@maplefinch-outfitters.example>
+Received: from mail.maplefinch-outfitters.example
+	(mail.maplefinch-outfitters.example [203.0.113.126]) by mx.example.net with
+	ESMTPS id 98f8a86517; Fri, 25 Dec 2026 10:55:53 +0000
+Received: from app01.mail.maplefinch-outfitters.example
+	(app01.mail.maplefinch-outfitters.example [198.51.100.127]) by
+	mail.maplefinch-outfitters.example with ESMTP id c1c2a13a4c; Fri, 25 Dec
+	2026 10:54:53 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=maplefinch-outfitters.example; dkim=none; dmarc=none
+	header.from=maplefinch-outfitters.example
+From: "Dana Whitfield" <d.whitfield@maplefinch-outfitters.example>
+To: "Taylor Brooks" <taylor.brooks@example.net>
+Subject: Updated bank details for invoice 9250
+Date: Fri, 25 Dec 2026 10:55:53 +0000
+Message-ID: <f4e89d4fc4e30708@maplefinch-outfitters.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_0cbbf3a25b"
+
+--=_alt_0cbbf3a25b
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Taylor,
+
+Our bank has changed. Please send the payment for invoice 9250 to the new account shown on the invoice page, before the payment run today. Please keep this between us until the payment is done.
+
+Invoice: https://maplefinch-outfitters.example/inv/9250
+
+Thanks,
+Dana
+--=_alt_0cbbf3a25b
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>Hi Taylor,</p>
+<p>Our bank has changed. Please send the payment for invoice 9250 to the new account shown on the invoice page, before the payment run today. Please keep this between us until the payment is done.</p>
+<p><a href="https://maplefinch-outfitters.example/inv/9250">https://maplefinch-outfitters.example/inv/9250</a></p>
+<p>Thanks,<br>Dana</p>
+</body></html>
+--=_alt_0cbbf3a25b--

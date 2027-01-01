@@ -3,10 +3,14 @@
 This is the ONLY module that reads the label files. The analyzer must never
 import it or read the labels (DATA-04). Standard library only.
 
-Command line (from the project root):
-    python -m src.dataset validate
-    python -m src.dataset verify-freeze
-    python -m src.dataset export --out outputs/dataset
+Two dataset versions exist. v2 (split_v2) is current and the default. v1 is
+kept unchanged and is deprecated: one structural feature separated malicious
+from benign mail perfectly on its test set (docs/label_schema.md).
+
+Command line (from the project root; --version is v1, v2 or all):
+    python -m src.dataset validate [--version all]
+    python -m src.dataset verify-freeze [--version all]
+    python -m src.dataset export [--version v2] --out outputs/dataset
 
 Schema and vocabularies are documented in docs/label_schema.md.
 """
@@ -24,9 +28,24 @@ from typing import Any
 SCHEMA_VERSION = "1.0"
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLES_DIR = ROOT / "data" / "samples" / "synthetic"
-LABELS_PATH = ROOT / "data" / "labels" / "labels_v1.json"
-SPLIT_PATH = ROOT / "data" / "splits" / "split_v1.json"
+VERSIONS = ("v1", "v2")
+DEFAULT_VERSION = "v2"
+_PATHS = {
+    "v1": ("data/samples/synthetic", "data/labels/labels_v1.json", "data/splits/split_v1.json"),
+    "v2": ("data/samples/synthetic_v2", "data/labels/labels_v2.json", "data/splits/split_v2.json"),
+}
+
+
+def samples_path(version: str = DEFAULT_VERSION) -> Path:
+    return ROOT / _PATHS[version][0]
+
+
+def labels_path(version: str = DEFAULT_VERSION) -> Path:
+    return ROOT / _PATHS[version][1]
+
+
+def split_path(version: str = DEFAULT_VERSION) -> Path:
+    return ROOT / _PATHS[version][2]
 
 VERDICTS = ("malicious", "suspicious", "benign")
 SCENARIOS = (
@@ -92,12 +111,12 @@ def _load(path: Path) -> dict:
         return json.load(f)
 
 
-def load_labels(path: Path = LABELS_PATH) -> dict:
-    return _load(path)
+def load_labels(version: str = DEFAULT_VERSION) -> dict:
+    return _load(labels_path(version))
 
 
-def load_split(path: Path = SPLIT_PATH) -> dict:
-    return _load(path)
+def load_split(version: str = DEFAULT_VERSION) -> dict:
+    return _load(split_path(version))
 
 
 # ----- validation ----------------------------------------------------------
@@ -156,9 +175,13 @@ def validate_record(rec: dict) -> list[str]:
     return errs
 
 
-def validate_dataset(labels: dict, split: dict, samples_dir: Path = SAMPLES_DIR) -> list[str]:
+def validate_dataset(labels: dict, split: dict, version: str = DEFAULT_VERSION,
+                     samples_dir: Path | None = None) -> list[str]:
     """Check records, files, hashes and the split. Returns a list of problems."""
     errs: list[str] = []
+    samples_dir = Path(samples_dir) if samples_dir is not None else samples_path(version)
+    if split.get("split_id") != f"split_{version}":
+        errs.append(f"split_id {split.get('split_id')!r} does not match version {version}")
     records = labels.get("samples", [])
     ids = [r.get("sample_id") for r in records]
     if len(set(ids)) != len(ids):
@@ -212,9 +235,11 @@ def manifest_digest(manifest: dict) -> str:
     return sha256_bytes(canonical_json(dict(sorted(manifest.items()))).encode("ascii"))
 
 
-def verify_freeze(labels: dict, split: dict, samples_dir: Path = SAMPLES_DIR) -> list[str]:
+def verify_freeze(labels: dict, split: dict, version: str = DEFAULT_VERSION,
+                  samples_dir: Path | None = None) -> list[str]:
     """Recompute the test-set manifest from the files and compare with the stored one."""
     errs: list[str] = []
+    samples_dir = Path(samples_dir) if samples_dir is not None else samples_path(version)
     current = compute_test_manifest(labels, split)
     stored = split.get("test_manifest", {})
     if current != stored:
@@ -246,6 +271,7 @@ def export_json(out_dir: Path, labels: dict, split: dict) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     doc = {
         "dataset_id": labels["dataset_id"],
+        "dataset_version": split["split_id"].replace("split_", ""),
         "schema_version": labels["schema_version"],
         "attack_version": labels["attack_version"],
         "split_id": split["split_id"],
@@ -253,7 +279,7 @@ def export_json(out_dir: Path, labels: dict, split: dict) -> Path:
         "note": "Synthetic data. Results on it are not real-world accuracy.",
         "samples": joined_records(labels, split),
     }
-    path = out_dir / "dataset.json"
+    path = out_dir / f"dataset_{split['split_id'].replace('split_', '')}.json"
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
     return path
 
@@ -262,7 +288,7 @@ def export_csv(out_dir: Path, labels: dict, split: dict) -> Path:
     """Flat fields only. List values are joined with ';'. IOCs are in the JSON export."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "dataset.csv"
+    path = out_dir / f"dataset_{split['split_id'].replace('split_', '')}.csv"
     with open(path, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, lineterminator="\n")
         writer.writeheader()
@@ -292,27 +318,29 @@ def export_csv(out_dir: Path, labels: dict, split: dict) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m src.dataset")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("validate")
-    sub.add_parser("verify-freeze")
+    for name in ("validate", "verify-freeze"):
+        p = sub.add_parser(name)
+        p.add_argument("--version", choices=(*VERSIONS, "all"), default="all")
     exp = sub.add_parser("export")
+    exp.add_argument("--version", choices=VERSIONS, default=DEFAULT_VERSION)
     exp.add_argument("--out", default="outputs/dataset")
     args = parser.parse_args(argv)
 
-    labels, split = load_labels(), load_split()
-    if args.cmd == "validate":
-        errs = validate_dataset(labels, split)
-    elif args.cmd == "verify-freeze":
-        errs = verify_freeze(labels, split)
-    else:
-        errs = validate_dataset(labels, split)
-        if not errs:
+    versions = list(VERSIONS) if getattr(args, "version", None) == "all" else [args.version]
+    failed = False
+    for version in versions:
+        labels, split = load_labels(version), load_split(version)
+        errs = verify_freeze(labels, split, version) if args.cmd == "verify-freeze" \
+            else validate_dataset(labels, split, version)
+        if args.cmd == "export" and not errs:
             print("wrote", export_json(Path(args.out), labels, split))
             print("wrote", export_csv(Path(args.out), labels, split))
-    for e in errs:
-        print("PROBLEM:", e)
-    if not errs and args.cmd != "export":
-        print("ok:", len(labels["samples"]), "samples")
-    return 1 if errs else 0
+        for e in errs:
+            print(f"PROBLEM ({version}):", e)
+        if not errs and args.cmd != "export":
+            print(f"ok ({version}):", len(labels["samples"]), "samples")
+        failed = failed or bool(errs)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

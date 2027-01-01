@@ -1,0 +1,32 @@
+Return-Path: <j.weber@lakesidelibrary.example>
+Received: from mail.lakesidelibrary.example (mail.lakesidelibrary.example
+	[192.0.2.87]) by mx.example.net with ESMTPS id 42c20899f0; Sun, 20 Dec 2026
+	14:32:52 +0000
+Received: from app01.mail.lakesidelibrary.example
+	(app01.mail.lakesidelibrary.example [192.0.2.193]) by
+	mail.lakesidelibrary.example with ESMTP id 6082b6942b; Sun, 20 Dec 2026
+	14:31:52 +0000
+From: "Jonas Weber" <j.weber@lakesidelibrary.example>
+To: "Taylor Brooks" <taylor.brooks@example.org>
+Subject: Agenda and room link for Thursday
+Date: Sun, 20 Dec 2026 14:32:52 +0000
+Message-ID: <1afd5aa4686417d0@lakesidelibrary.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_mix_202aa44bc5"
+
+--=_mix_202aa44bc5
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+Hi Taylor,
+
+The agenda for Thursday is attached. I will send the room link shortly.
+
+Jonas
+--=_mix_202aa44bc5
+Content-Type: application/pdf; name="agenda.pdf"
+Content-Disposition: attachment; filename="agenda.pdf"
+Content-Transfer-Encoding: base64
+
+U1lOVEhFVElDIEZJWFRVUkUgLSBOT1QgQSBSRUFMIEZJTEU6IGFnZW5kYS5wZGYNCg==
+--=_mix_202aa44bc5--

@@ -1,0 +1,40 @@
+Return-Path: <product@orchardcloud.example>
+Received: from mail.orchardcloud.example (mail.orchardcloud.example
+	[192.0.2.198]) by mx.example.net with ESMTPS id e42574c496; Wed, 16 Dec
+	2026 11:26:32 +0000
+Received: from app01.mail.orchardcloud.example
+	(app01.mail.orchardcloud.example [198.51.100.183]) by
+	mail.orchardcloud.example with ESMTP id 8862dada23; Wed, 16 Dec 2026
+	11:25:32 +0000
+Authentication-Results: mx.example.net; spf=pass
+	smtp.mailfrom=orchardcloud.example; dkim=pass
+	header.d=orchardcloud.example; dmarc=pass header.from=orchardcloud.example
+From: "Orchard Cloud Updates" <product@orchardcloud.example>
+To: "Casey Patel" <casey.patel@example.org>
+Reply-To: <support@orchardcloud.example>
+Subject: What's new in Orchard Cloud: December release
+Date: Wed, 16 Dec 2026 11:26:32 +0000
+Message-ID: <825c8ac9c94a2357@orchardcloud.example>
+List-Unsubscribe: <mailto:unsubscribe@orchardcloud.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_alt_e56275cade"
+
+--=_alt_e56275cade
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+The December release is out.
+
+Read the release notes: https://click.orchardcloud.example/c/e57dd79fdd?ref=email
+
+The Orchard Cloud team
+--=_alt_e56275cade
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: 7bit
+
+<html><body>
+<p>The December release is out.</p>
+<p><a href="https://click.orchardcloud.example/c/e57dd79fdd?ref=email">Read the release notes</a></p>
+<p>The Orchard Cloud team</p>
+</body></html>
+--=_alt_e56275cade--
