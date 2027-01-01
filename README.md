@@ -4,9 +4,10 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phase 1 (environment and repository) only.** Email parsing, enrichment,
-scoring, Splunk and Sigma are not implemented yet. The current Streamlit page is an
-environment health check.
+**Status: Phases 0 to 2 done (requirements, environment, labelled test data).** Email
+parsing, enrichment, scoring, Splunk and Sigma are not implemented yet. The current
+Streamlit page is an environment health check. No detector exists, so there is no
+detection result to report yet.
 
 > This is an analyst-assistance and triage prototype, not an email gateway.
 > Every email is treated as untrusted data. The app never opens URLs or runs
@@ -41,22 +42,51 @@ Open the URL Streamlit prints (usually http://localhost:8501).
 
 ```
 python -m pytest -q
+python -m src.dataset validate
+python -m src.dataset verify-freeze
+python scripts/make_fixtures.py --check
+python scripts/shortcut_probe.py
 ```
+
+`pytest` runs the health-check tests and the dataset tests (45 in all). The other four
+commands check the labelled dataset: the labels match the raw files, the frozen test set is
+unchanged, the generator reproduces every file byte for byte, and no single structural
+feature separates malicious from benign mail too well.
 
 ## Configuration
 
 Copy `.env.example` to `.env` and fill in only the keys you have. All are optional.
 `.env` is git-ignored. Never commit real keys.
 
-## Layout (Phase 1)
+## The test data
+
+The project ships a small, fully synthetic, labelled set of emails (32 per version, 8
+scenarios, verdicts malicious / suspicious / benign). They use reserved example names only.
+Version 1 is kept but deprecated: a one-line rule on its authentication headers separated
+malicious from benign mail perfectly on its test half, so it could not test a real detector.
+Version 2 rebalances that, and the same one-line check scores 0.714 on it (always guessing
+"malicious" scores 0.571). Both halves hold only 14 malicious-or-benign emails, and the
+emails are invented, so scores on them are not real-world accuracy. Details are in
+`docs/label_schema.md`.
+
+## Layout (Phases 0 to 2)
 
 | Path | Purpose |
 |---|---|
 | `app.py` | Streamlit entry point (health check for now) |
 | `src/config.py` | Reads settings from environment; secrets never displayed |
 | `src/health.py` | Environment health check |
-| `tests/test_health.py` | Tests for config and health check |
+| `src/dataset.py` | Loads, validates, freeze-checks and exports the labelled dataset |
+| `scripts/make_fixtures.py` | Regenerates the synthetic emails, labels and split |
+| `scripts/shortcut_probe.py` | Scores single structural features as one-line rules |
+| `data/samples/synthetic_v2/` | Current synthetic emails (`syn-1001` to `syn-1032`) |
+| `data/samples/synthetic/` | Version 1 emails, frozen and deprecated |
+| `data/labels/`, `data/splits/` | Ground-truth labels and the dev/test split, per version |
+| `docs/requirements.md`, `docs/threat_model.md` | Requirements and threat model |
+| `docs/datasets.md`, `docs/sample_handling.md` | Public dataset terms and sample-handling rules |
+| `docs/label_schema.md` | Label schema, split, freeze and shortcut audit |
+| `tests/` | Health and dataset tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
-| `.gitignore` | Blocks secrets, venvs, real email samples |
+| `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |
 | `pytest.ini` | Test configuration |
