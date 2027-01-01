@@ -60,9 +60,3 @@ Copy `.env.example` to `.env` and fill in only the keys you have. All are option
 | `.env.example` | Placeholder configuration |
 | `.gitignore` | Blocks secrets, venvs, real email samples |
 | `pytest.ini` | Test configuration |
-
-## Roadmap
-
-Phase 2 data and safe samples, 3 parsing and IOC extraction, 4 authentication,
-5 threat intel, 6 risk scoring, 7 optional ML, 8 Splunk, 9 Sigma, 10 full UI,
-11 QA, 12 evaluation, 13 documentation and deployment.
