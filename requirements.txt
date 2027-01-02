@@ -1,8 +1,9 @@
 # Each phase adds its own packages after their compatibility is verified.
 # Phase 3 added tldextract (offline use only: it reads the suffix list bundled
 # with the package and never downloads or caches one).
-# Still to come: pyspf, dkimpy, dnspython, requests, pandas, scikit-learn,
-# pySigma + Splunk backend.
+# Phase 5 added no package: lookups use the standard library only (urllib).
+# Still to come: pandas, scikit-learn, pySigma + Splunk backend (pyspf, dkimpy and
+# dnspython are dropped: Phase 4 stayed offline, decision D54).
 #
 # Versions below were the ones installed and tested when Phase 1 was built.
 # "~=" allows compatible patch/minor updates; tighten to "==" if you need
