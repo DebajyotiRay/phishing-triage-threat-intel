@@ -27,6 +27,8 @@ import hashlib
 import io
 from dataclasses import dataclass
 
+from .authentication import DEFAULT_CONFIG as DEFAULT_AUTH_CONFIG
+from .authentication import AuthConfig, AuthReport, analyze_authentication
 from .email_parser import DEFAULT_LIMITS, EmailRejected, Limits, parse_email
 from .ioc_extractor import (
     DEFAULT_LIMITS as DEFAULT_IOC_LIMITS,
@@ -50,7 +52,7 @@ __all__ = [
     "indicator_csv",
 ]
 
-REPORT_SCHEMA_VERSION = "0.1"  # 0.x: may change until Phase 8 fixes the event schema
+REPORT_SCHEMA_VERSION = "0.2"  # 0.x: may change until Phase 8 fixes the event schema
 RULESET_VERSION = "provisional-0.1"
 REPORT_TYPE = "provisional_triage"
 
@@ -131,6 +133,7 @@ def _empty(status: str, flag: str, sha: str | None, size: int | None, **extra: o
             "parse": None,
             "message": None,
             "indicators": None,
+            "authentication": None,
             "rules": [],
             "fired_rule_ids": [],
             "not_applicable_rule_ids": [],
@@ -213,6 +216,61 @@ def _indicators(iocs: IocReport) -> dict:
     }
 
 
+AUTH_STATEMENT = (
+    "Read from the headers of the saved message only. Nothing here was checked against DNS or the "
+    "original delivery, so a result is a claim unless its evidence class says otherwise. One failed "
+    "mechanism does not make a message malicious, and a missing result is not evidence either way."
+)
+
+
+def _authentication(auth: AuthReport) -> dict:
+    claims = [
+        {
+            "method": c.method,
+            "result": c.result,
+            "valid": c.valid,
+            "source": c.source,
+            "authserv_id": c.authserv_id,
+            "evidence_class": c.evidence_class,
+            "identity_domain": c.identity_domain,
+            "identity_domain_defanged": defang_host(c.identity_domain),
+            "properties": dict(c.properties),
+            "position": c.position,
+        }
+        for c in auth.claims
+    ]
+    signatures = [
+        {
+            "domain": s.domain,
+            "domain_defanged": defang_host(s.domain),
+            "selector": s.selector,
+            "algorithm": s.algorithm,
+            "signed_headers": list(s.signed_headers),
+            "covers_from": s.covers_from,
+            "body_length_limited": s.body_length_limited,
+            "problems": list(s.problems),
+            "aligned_relaxed": s.aligned_relaxed,
+            "aligned_strict": s.aligned_strict,
+            "evidence_class": s.evidence_class,
+            "position": s.position,
+        }
+        for s in auth.signatures
+    ]
+    return {
+        "statement": AUTH_STATEMENT,
+        "summary": auth.summary,
+        "claims": claims,
+        "signatures": signatures,
+        "alignment": auth.alignment,
+        "notes": list(auth.notes),
+        "findings": list(auth.findings),
+        "syntax_problems": list(auth.syntax_problems),
+        "other_methods": list(auth.other_methods),
+        "trusted_authserv_ids": list(auth.trusted_authserv_ids),
+        "limits_hit": list(auth.limits_hit),
+    }
+
+
 def _apply_rules(iocs: IocReport) -> list[dict]:
     findings = set(iocs.findings)
     out: list[dict] = []
@@ -285,6 +343,7 @@ def analyze(
     data: bytes,
     parse_limits: Limits = DEFAULT_LIMITS,
     ioc_limits: IocLimits = DEFAULT_IOC_LIMITS,
+    auth_config: AuthConfig = DEFAULT_AUTH_CONFIG,
 ) -> dict:
     """Return a JSON-ready report for one raw email. Never raises."""
     sha = _sha256(data)
@@ -294,6 +353,7 @@ def analyze(
         iocs = extract_iocs(parsed, ioc_limits)
         rules = _apply_rules(iocs)
         indicators = _indicators(iocs)
+        authentication = _authentication(analyze_authentication(parsed, auth_config))
     except EmailRejected as exc:
         return _empty("rejected", "not_analysed", sha, size, rejected_reason=exc.reason)
     except Exception as exc:  # noqa: BLE001 - the report must always exist; never quote the text
@@ -301,7 +361,7 @@ def analyze(
 
     fired = [r["rule_id"] for r in rules if r["state"] == "fired"]
     na = [r["rule_id"] for r in rules if r["state"] == "not_applicable"]
-    partial = bool(parsed.limits_hit or iocs.limits_hit)
+    partial = bool(parsed.limits_hit or iocs.limits_hit or authentication["limits_hit"])
     subject = parsed.subject or ""
     report = _base(parsed.sha256, parsed.size)
     report.update(
@@ -322,6 +382,7 @@ def analyze(
                 "date_iso": parsed.date_iso,
             },
             "indicators": indicators,
+            "authentication": authentication,
             "rules": rules,
             "fired_rule_ids": fired,
             "not_applicable_rule_ids": na,

@@ -5,7 +5,7 @@ It is the thin end-to-end slice: safe parser, indicator extractor, three
 provisional rules. It is not the scoring engine. Phase 6 replaces the rules and
 adds a score and a category.
 
-Schema version `0.1` and ruleset `provisional-0.1`. Version 0.x may change until
+Schema version `0.2` and ruleset `provisional-0.1`. Version 0.x may change until
 Phase 8 fixes the event schema.
 
 ## 1. Command
@@ -15,6 +15,7 @@ Phase 8 fixes the event schema.
 | `python -m src.triage a.eml` | one report to the screen |
 | `python -m src.triage a.eml b.eml --out reports` | one `<sha256>.json` per input, named by the hash of the input |
 | `python -m src.triage a.eml --csv indicators.csv` | also a CSV indicator report (defanged values only) |
+| `python -m src.triage a.eml --trusted-authserv mx.example.net` | treat the topmost `Authentication-Results` from that receiver as `trusted_reported`; without it every result is an unverified claim |
 | `python scripts/triage_fixtures.py` | runs the synthetic dev split and links each report to its label by SHA-256 |
 
 Exit codes: 0 every input reported, 1 some input was rejected or failed (its report
@@ -35,7 +36,7 @@ is still written), 2 an option or path was refused.
 
 Top level keys: `schema_version`, `report_type`, `ruleset_version`, `input`
 (`sha256`, `size`), `status`, `provisional_flag`, `parse`, `message`,
-`indicators`, `rules`, `fired_rule_ids`, `not_applicable_rule_ids`, `disclaimer`.
+`indicators`, `authentication`, `rules`, `fired_rule_ids`, `not_applicable_rule_ids`, `disclaimer`.
 
 | Field | Values and meaning |
 |---|---|
@@ -43,6 +44,7 @@ Top level keys: `schema_version`, `report_type`, `ruleset_version`, `input`
 | `provisional_flag` | `flagged` (a rule fired); `no_rule_fired` (this does not mean safe); `not_analysed` |
 | `message` | `subject_sha256`, `subject_chars`, `date_iso`. The subject text and the body are never in the report (SIEM-02) |
 | `indicators` | URLs, link pairs, host names, IP addresses from `Received`, email addresses, attachments, the findings from `docs/indicators.md`. Each shown value has a `defanged` form next to the canonical value |
+| `authentication` | SPF, DKIM and DMARC claims read from the headers, each with an evidence class, plus alignment and observations; see `docs/authentication.md`. Schema 0.2 added this section |
 | `rules` | each rule with `state` and `evidence` |
 
 There is no clock, no random value and no host detail in a report, so the same input

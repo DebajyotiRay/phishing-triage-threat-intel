@@ -147,7 +147,7 @@ def test_an_oversized_input_is_reported_as_too_large(tmp_path, capsys, monkeypat
     big = tmp_path / "big.eml"
     big.write_bytes(b"A" * 64)
     from src.email_parser import Limits
-    monkeypatch.setattr(triage, "analyze", lambda d: analyze(d, parse_limits=Limits(max_bytes=10)))
+    monkeypatch.setattr(triage, "analyze", lambda d, **kw: analyze(d, parse_limits=Limits(max_bytes=10)))
     code, out, _ = run([big], capsys)
     assert code == 1 and json.loads(out)["rejected_reason"] == "too_large"
 

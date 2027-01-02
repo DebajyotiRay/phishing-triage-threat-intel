@@ -4,7 +4,7 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phases 0 to 3b done (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser, an offline indicator extractor, and a first command that writes a provisional triage report with three mechanical rules; all tested on synthetic mail only, none on real mail yet).** Authentication analysis, enrichment,
+**Status: Phases 0 to 3b done and Phase 4 part A built (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser, an offline indicator extractor, a first command that writes a provisional triage report with three mechanical rules, and an offline reader of the SPF, DKIM and DMARC claims in a message's headers; all tested on synthetic mail only, none on real mail yet).** Authentication analysis, enrichment,
 scoring, Splunk and Sigma are not implemented yet. The current
 Streamlit page is an environment health check. The three provisional rules are a thin slice, not a detector: no accuracy is claimed, and the counts in `docs/triage.md` are on 16 invented emails.
 
@@ -57,7 +57,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check, dataset, real-archive ingest, probe, parser, indicator and triage tests (656 in all; one or two are skipped on Windows, where links to folders may not be allowed). The other four
+`pytest` runs the health-check, dataset, real-archive ingest, probe, parser, indicator, triage and authentication tests (816 in all; one or two are skipped on Windows, where links to folders may not be allowed). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
@@ -87,6 +87,7 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `src/health.py` | Environment health check |
 | `src/dataset.py` | Loads, validates, freeze-checks and exports the labelled dataset |
 | `src/email_parser.py` | Safe parser: raw email bytes in, immutable record out; opens no file or network connection and renders nothing |
+| `src/authentication.py` | Reads SPF, DKIM and DMARC claims from a saved message's headers and labels each with an evidence class; offline, so nothing is verified |
 | `src/analyzer.py` | Provisional triage: parsed email to a JSON-ready report with three mechanical rules; never reads files or labels |
 | `src/triage.py` | Command line: `python -m src.triage`; reads `.eml` bytes only, refuses `data/raw`, writes JSON and a CSV indicator report |
 | `scripts/triage_fixtures.py` | Runs the synthetic dev split through the triage and links each report to its label by hash; refuses the test split without a flag |
@@ -103,9 +104,10 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `docs/real_data_guide.md` | How the optional real-mail test set is handled safely |
 | `src/ioc_extractor.py` | Indicator extraction: URLs, host names, IP addresses, email addresses and attachment names from a parsed email, with defanged display forms and five mechanical findings; opens no file or network connection |
 | `docs/indicators.md` | What the extractor finds, its five findings, its limits and its known gaps |
+| `docs/authentication.md` | What authentication evidence can and cannot be checked offline, the evidence classes, limits and gaps |
 | `docs/triage.md` | The provisional report, its three rules, the command, and how "never reads labels" is shown |
 | `docs/parsing.md` | What the parser guarantees, its limits and its known gaps |
-| `tests/` | Health, dataset, real-archive ingest, probe, parser, indicator and triage tests |
+| `tests/` | Health, dataset, real-archive ingest, probe, parser, indicator, triage and authentication tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
 | `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |

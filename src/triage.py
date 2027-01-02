@@ -25,16 +25,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 from .analyzer import analyze, indicator_csv
+from .authentication import AuthConfig
 from .email_parser import DEFAULT_LIMITS
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 
 EXIT_OK, EXIT_SOME_FAILED, EXIT_REFUSED = 0, 1, 2
+_HOST_OK = re.compile(r"^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$")
 
 
 class Refused(Exception):
@@ -82,6 +85,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("inputs", nargs="+", type=Path, help=".eml files (one report each)")
     parser.add_argument("--out", type=Path, help="folder for <sha256>.json reports (created if missing)")
     parser.add_argument("--csv", type=Path, help="write a CSV indicator report for all inputs")
+    parser.add_argument(
+        "--trusted-authserv",
+        action="append",
+        default=[],
+        metavar="HOST",
+        help="a receiver you operate, so its topmost Authentication-Results header is 'trusted_reported' "
+        "(repeatable; without it every authentication result stays an unverified claim)",
+    )
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:  # argparse exits with 2 on a bad command line
@@ -94,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
             _check_output(args.out, is_dir=True)
         if args.csv is not None:
             _check_output(args.csv, is_dir=False)
+        trusted = frozenset(h.strip().lower() for h in args.trusted_authserv)
+        if not all(_HOST_OK.match(h) for h in trusted):
+            raise Refused("--trusted-authserv needs plain host names")
         datas = [read_input(p) for p in args.inputs]
     except Refused as exc:
         print(f"refused: {exc}", file=sys.stderr)
@@ -102,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"could not read an input ({type(exc).__name__})", file=sys.stderr)
         return EXIT_REFUSED
 
-    reports = [analyze(d) for d in datas]
+    config = AuthConfig(trusted_authserv_ids=trusted)
+    reports = [analyze(d, auth_config=config) for d in datas]
 
     try:
         if args.out is not None:

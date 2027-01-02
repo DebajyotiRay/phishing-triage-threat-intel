@@ -394,8 +394,8 @@ def test_a_copy_of_src_with_no_data_folder_gives_identical_reports(tmp_path):
                                                           if v == "v2" and hashlib.sha256(d).hexdigest() == f.stem))])
 
 
-ALLOWED_ANALYZER_IMPORTS = {"__future__", "csv", "hashlib", "io", "dataclasses", ".email_parser", ".ioc_extractor"}
-ALLOWED_TRIAGE_IMPORTS = {"__future__", "argparse", "json", "sys", "pathlib", ".analyzer", ".email_parser"}
+ALLOWED_ANALYZER_IMPORTS = {"__future__", "csv", "hashlib", "io", "dataclasses", ".authentication", ".email_parser", ".ioc_extractor"}
+ALLOWED_TRIAGE_IMPORTS = {"__future__", "argparse", "json", "re", "sys", "pathlib", ".analyzer", ".authentication", ".email_parser"}
 BANNED = (
     "subprocess", "socket", "import os", "from os", "urllib", "requests", "urlopen", "eval(", "exec(",
     "__import__", "pickle", "shutil", "tempfile", "ctypes", "gethostbyname", "src.dataset", ".dataset",
