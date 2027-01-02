@@ -1,6 +1,8 @@
-# Phase 1 dependencies only. Each later phase adds its own packages after
-# their compatibility is verified (pyspf, dkimpy, dnspython, tldextract,
-# requests, pandas, scikit-learn, pySigma + Splunk backend).
+# Each phase adds its own packages after their compatibility is verified.
+# Phase 3 added tldextract (offline use only: it reads the suffix list bundled
+# with the package and never downloads or caches one).
+# Still to come: pyspf, dkimpy, dnspython, requests, pandas, scikit-learn,
+# pySigma + Splunk backend.
 #
 # Versions below were the ones installed and tested when Phase 1 was built.
 # "~=" allows compatible patch/minor updates; tighten to "==" if you need
@@ -8,3 +10,4 @@
 streamlit~=1.66
 python-dotenv~=1.2
 pytest~=9.1
+tldextract~=5.4

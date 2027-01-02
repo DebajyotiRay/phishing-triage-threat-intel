@@ -4,7 +4,7 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phases 0 to 2 done (requirements, environment, labelled test data, and a frozen local test set of real mail). Phase 3 is in progress: the safe email parser is built; indicator extraction is not.** Enrichment,
+**Status: Phases 0 to 2 done (requirements, environment, labelled test data, and a frozen local test set of real mail). Phase 3 is in progress: the safe email parser and the indicator extractor are built; the phase is not yet closed.** Enrichment,
 scoring, Splunk and Sigma are not implemented yet. The current
 Streamlit page is an environment health check. No detector exists, so there is no
 detection result to report yet.
@@ -48,7 +48,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check, dataset, real-archive ingest, probe and parser tests (305 in all; one is skipped on Windows). The other four
+`pytest` runs the health-check, dataset, real-archive ingest, probe, parser and indicator tests (530 in all; one is skipped on Windows). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
@@ -89,8 +89,10 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `docs/datasets.md`, `docs/sample_handling.md` | Public dataset terms and sample-handling rules |
 | `docs/label_schema.md` | Label schema, split, freeze and shortcut audit |
 | `docs/real_data_guide.md` | How the optional real-mail test set is handled safely |
+| `src/ioc_extractor.py` | Indicator extraction: URLs, host names, IP addresses, email addresses and attachment names from a parsed email, with defanged display forms and five mechanical findings; opens no file or network connection |
+| `docs/indicators.md` | What the extractor finds, its five findings, its limits and its known gaps |
 | `docs/parsing.md` | What the parser guarantees, its limits and its known gaps |
-| `tests/` | Health, dataset, real-archive ingest, probe and parser tests |
+| `tests/` | Health, dataset, real-archive ingest, probe, parser and indicator tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
 | `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |
