@@ -48,7 +48,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check, dataset and real-archive ingest tests (88 in all; one is skipped on Windows). The other four
+`pytest` runs the health-check, dataset and real-archive ingest tests (159 in all; one is skipped on Windows). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
@@ -80,6 +80,7 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `scripts/make_fixtures.py` | Regenerates the synthetic emails, labels and split |
 | `scripts/shortcut_probe.py` | Scores single structural features as one-line rules |
 | `scripts/real_corpus.py` | Reads downloaded public mail archives as bytes, never extracting them (archives are never committed) |
+| `scripts/real_probe.py` | Scores one-line structural rules on the dev half of the real set, to show how far era and source alone separate the classes |
 | `data/samples/synthetic_v2/` | Current synthetic emails (`syn-1001` to `syn-1032`) |
 | `data/samples/synthetic/` | Version 1 emails, frozen and deprecated |
 | `data/labels/`, `data/splits/` | Ground-truth labels and the dev/test split, per version |
@@ -87,7 +88,7 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `docs/datasets.md`, `docs/sample_handling.md` | Public dataset terms and sample-handling rules |
 | `docs/label_schema.md` | Label schema, split, freeze and shortcut audit |
 | `docs/real_data_guide.md` | How the optional real-mail test set is handled safely |
-| `tests/` | Health and dataset tests |
+| `tests/` | Health, dataset, real-archive ingest and probe tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
 | `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |

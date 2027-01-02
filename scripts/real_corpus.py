@@ -104,6 +104,11 @@ class Refused(Exception):
     """The archive or folder broke a safety rule. Nothing is read further."""
 
 
+class HookFailed(Exception):
+    """A caller's per-message hook raised. Kept apart from Refused so a bug in the caller is
+    not reported as a bad archive. Only the error's class name is kept, never its text."""
+
+
 # ---------------------------------------------------------------- helpers
 
 def _safe_name(name: str) -> bool:
@@ -182,7 +187,7 @@ def _file_sha256(path: Path):
 # ---------------------------------------------------------------- scanning
 
 def _consider(name, is_dir, is_reg, declared, read, accept, stats, records, archive, md5_from_name,
-              total_cap=None):
+              total_cap=None, on_message=None):
     stats["seen"] += 1
     if stats["seen"] > MAX_MEMBERS:
         raise Refused("archive has too many entries")
@@ -221,11 +226,16 @@ def _consider(name, is_dir, is_reg, declared, read, accept, stats, records, arch
         m = SPAMASSASSIN_MEMBER.match(name.replace("\\", "/").split("/")[-1])
         if hashlib.md5(data, usedforsecurity=False).hexdigest() == m.group(1):
             stats["md5_matched"] += 1
+    if on_message is not None:
+        try:
+            on_message(sha, data)     # a caller may look at the bytes in memory; nothing is written
+        except Exception as exc:
+            raise HookFailed(type(exc).__name__) from None
     records.append({"sha": sha, "domain": domain, "year": year, "archive": archive})
     stats["accepted"] += 1
 
 
-def _scan_zip(path: Path, accept, stats, records):
+def _scan_zip(path: Path, accept, stats, records, on_message=None):
     try:
         with zipfile.ZipFile(path) as zf:
             infos = zf.infolist()
@@ -248,14 +258,14 @@ def _scan_zip(path: Path, accept, stats, records):
                         return fh.read(MAX_MEMBER_BYTES + 1)
 
                 _consider(info.filename, info.is_dir(), not info.is_dir(), info.file_size,
-                          read, accept, stats, records, path.name, False, MAX_ZIP_TOTAL_BYTES)
+                          read, accept, stats, records, path.name, False, MAX_ZIP_TOTAL_BYTES, on_message)
     except Refused:
         raise
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError, ValueError):
         raise Refused("archive could not be read") from None
 
 
-def _scan_tar_bz2(path: Path, accept, stats, records):
+def _scan_tar_bz2(path: Path, accept, stats, records, on_message=None):
     try:
         with bz2.open(path, "rb") as raw:
             capped = _Capped(raw, MAX_TOTAL_BYTES)
@@ -266,7 +276,7 @@ def _scan_tar_bz2(path: Path, accept, stats, records):
                         return fh.read(MAX_MEMBER_BYTES + 1) if fh is not None else b""
 
                     _consider(m.name, m.isdir(), m.isreg(), m.size,
-                              read, accept, stats, records, path.name, True)
+                              read, accept, stats, records, path.name, True, None, on_message)
     except Refused:
         raise
     except (tarfile.TarError, OSError, EOFError, ValueError):
@@ -443,7 +453,7 @@ def assign_splits(items):
     return groups
 
 
-def build(root: Path):
+def build(root: Path, on_message=None):
     _check_gitignore(root)
     archives, per_source, all_entries = [], {}, []
     for source, spec in SOURCES.items():
@@ -452,9 +462,9 @@ def build(root: Path):
             stats = _new_stats()
             size, digest = _file_sha256(path)
             if source == "phishing_pot":
-                _scan_zip(path, _accept_phishing_pot, stats, recs)
+                _scan_zip(path, _accept_phishing_pot, stats, recs, on_message)
             else:
-                _scan_tar_bz2(path, _accept_spamassassin, stats, recs)
+                _scan_tar_bz2(path, _accept_spamassassin, stats, recs, on_message)
             group_name = SPAMASSASSIN_NAME.match(path.name).group(1) if source == "spamassassin_ham" else ""
             archives.append({"source": source, "name": path.name, "bytes": size, "sha256": digest,
                              "group": group_name, "stats": dict(stats)})

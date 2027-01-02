@@ -12,7 +12,7 @@ verification named in `requirements.md` has been done and recorded.
 ## 1. Scope
 
 **In scope:** the Python analysis code, the Streamlit app (local and the optional hosted safe-mode
-demo), threat-intelligence lookups, Splunk export, the Sigma/SPL/KQL files, the datasets and
+demo), threat-intelligence lookups, Splunk export, the Sigma and SPL files, the datasets and
 fixtures, the repository, and the documentation.
 
 **Out of scope:** the security of the user's operating system, of Splunk itself, of the third-party
@@ -72,7 +72,7 @@ leak data or be tricked into acting.
 | AbuseIPDB | A single IP address | Anything else | Same |
 | urlscan.io | A search for existing results for a domain or URL | Submissions (disabled by default) | Same |
 | Splunk (user's own instance) | A sanitised event as defined in the event schema | Full bodies, attachment contents, secrets | Only if configured |
-| Azure Data Explorer (development test only) | Synthetic events only | Any real or personal data | Phase 9 testing, never at runtime |
+| Azure Data Explorer (withdrawn by decision D48, 2027-01-02: not used) | None | Everything | Not used in this project |
 | GitHub (public repository) | Code, documents, synthetic fixtures | Secrets, real samples, local notes | On commit |
 
 Before any lookup the tool shows the user which indicators will go to which service (SEC-07). Query

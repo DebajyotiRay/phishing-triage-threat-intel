@@ -387,6 +387,40 @@ def test_linked_folder_is_refused(tmp_path):
     assert run(root, "inventory") == 2
 
 
+# ---------------------------------------------------------------- per-message hook
+
+def test_the_hook_sees_each_accepted_message_once_and_nothing_else(good_root):
+    seen = []
+    res = rc.build(good_root, on_message=lambda sha, data: seen.append((sha, data)))
+    assert len(seen) == 20 + 46                                   # every accepted message, duplicates included
+    assert all(hashlib.sha256(data).hexdigest() == sha for sha, data in seen)
+    assert all(data.startswith(b"From: ") for _sha, data in seen)  # the two non-email members never reach it
+    assert {sha for sha, _d in seen} == {e["sha256"] for e in res["entries"]}
+
+
+def test_the_hook_is_not_called_for_skipped_members(tmp_path, monkeypatch):
+    monkeypatch.setattr(rc, "MAX_MEMBER_BYTES", 2000)
+    pot = {"r/email/ok.eml": msg(1, "a.example"), "r/email/empty.eml": b"", "r/email/plain.eml": b"just some text",
+           "r/email/big.eml": bytes(range(256)) * 8 + b"x", "r/other/notes.eml": msg(2, "b.example")}
+    seen = []
+    rc.build(make_root(tmp_path, pot=pot), on_message=lambda sha, data: seen.append(sha))
+    assert len(seen) == 1 + 46                                    # ok.eml and the default ham only
+
+
+def test_an_error_in_the_hook_is_not_swallowed(good_root):
+    def boom(sha, data):
+        raise RuntimeError("hook failed")
+    with pytest.raises(rc.HookFailed) as info:
+        rc.build(good_root, on_message=boom)
+    assert str(info.value) == "RuntimeError" and "hook failed" not in str(info.value)   # the class name only
+
+
+def test_the_build_is_the_same_with_or_without_a_hook(good_root):
+    plain = rc.build(good_root)
+    hooked = rc.build(good_root, on_message=lambda sha, data: None)
+    assert plain["test_digest"] == hooked["test_digest"] and plain["entries"] == hooked["entries"]
+
+
 # ---------------------------------------------------------------- size report
 
 def pot_zip(root: Path) -> Path:

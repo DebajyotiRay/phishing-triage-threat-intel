@@ -15,7 +15,7 @@ not replace a production security operations team.
 - **Purpose:** parse a suspicious email safely, extract indicators, report authentication evidence
   honestly, enrich indicators with free threat-intelligence APIs, score risk with transparent rules,
   compare against a simple ML baseline, export events to Splunk, express detections as Sigma rules
-  converted to SPL and KQL and mapped to MITRE ATT&CK, and document worked investigations.
+  converted to SPL and mapped to MITRE ATT&CK, and document worked investigations.
 
 ## 2. How to read this document
 
@@ -31,7 +31,7 @@ not replace a production security operations team.
 
 | Tier | Contents |
 |---|---|
-| A (must ship) | Safe parsing, IOC extraction, authentication analysis, enrichment, rule-based scoring, minimal ML comparison, JSON/CSV export, labelled dataset, live Splunk integration, Sigma rules converted to SPL and KQL with ATT&CK mapping, five investigation reports, Streamlit app, tests, evaluation, documentation |
+| A (must ship) | Safe parsing, IOC extraction, authentication analysis, enrichment, rule-based scoring, minimal ML comparison, JSON/CSV export, labelled dataset, live Splunk integration, Sigma rules converted to SPL with ATT&CK mapping, five investigation reports, Streamlit app, tests, evaluation, documentation |
 | B (stretch) | Small local embedding model for the ML comparison; optional local-only check on a public corpus that is never committed; hosted safe-mode demo (only if the Phase 13 checks pass) |
 
 ## 4. Safety and security requirements (SEC)
@@ -146,9 +146,9 @@ not replace a production security operations team.
 |---|---|---|---|
 | DET-01 | The project shall define a custom Sigma log source for the normalised events and provide 3 to 5 valid Sigma rules on it. | 9 | T (validation) |
 | DET-02 | Each Sigma rule shall share its rule ID with the matching Python scoring rule. | 9 | T, D |
-| DET-03 | Each Sigma rule shall be converted to SPL and to KQL with pySigma, using a processing pipeline written for the custom log source. Unsupported conversions shall be documented with a clearly labelled manual alternative. | 9 | R |
+| DET-03 | Each Sigma rule shall be converted to SPL with pySigma, using a processing pipeline written for the custom log source. Unsupported conversions shall be documented with a clearly labelled manual alternative. | 9 | R |
 | DET-04 | Each rule shall carry an ATT&CK technique tag only when the detection behaviour justifies it, with a written rationale. Names and IDs shall be checked against official MITRE documentation. | 9 | D |
-| DET-05 | The KQL output shall be tested on a free Azure Data Explorer cluster loaded with synthetic events only. A published table shall list which rules were executed there and which were only converted. No claim shall be made about Microsoft Sentinel or Defender behaviour. | 9 | R, D |
+| DET-05 | Withdrawn (decision D48, 2027-01-02): KQL conversion and the Azure Data Explorer test are out of scope. Detections target Splunk only. | 9 | n/a |
 | DET-06 | A test shall check that the SPL, run in live Splunk on the labelled events, flags the same samples as the Python rules. Any disagreement shall be reported as a finding. | 9 | R |
 | DET-07 | The documentation shall not claim that a rule detects every instance of the technique it is tagged with. | 9 | D |
 
@@ -242,6 +242,7 @@ The full version, with real enrichment using the user's own keys, runs locally f
 - Any large language model, local or cloud.
 - Multi-user accounts, authentication or role management.
 - A production Splunk deployment, Splunk Enterprise Security content, or any Sentinel or Defender deployment.
+- KQL conversion, and any test on Azure Data Explorer, Microsoft Sentinel or Defender (dropped by decision D48, 2027-01-02).
 - Claims about real-world detection accuracy.
 - Non-English language support beyond what the encoding handling gives for free; this is unverified.
 

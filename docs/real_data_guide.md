@@ -49,6 +49,7 @@ Each safety property above was broken on purpose in a copy of the script, and a 
 3. `verify` re-reads the archives and checks them against the manifest.
 4. The test digest and counts go into this file and the project tracker, and the commit is tagged `real-test-v1-frozen`.
 5. After that the real test half is never used for tuning. A changed test half needs a new manifest id.
+6. `python -I scripts\real_probe.py dev-probe` (see section 8). It is run once after the freeze, on the dev half only.
 
 **Frozen 2027-01-02** (`freeze --confirm` then `verify`, both on the author's machine; the commit carrying this record is tagged `real-test-v1-frozen`).
 
@@ -84,3 +85,36 @@ Each safety property above was broken on purpose in a copy of the script, and a 
 - Only exact duplicates are removed. The same campaign under different sender domains can sit in both halves, so a score may be optimistic for anything that learns templates.
 - Two Phishing Pot messages over 25 MiB were skipped, a small bias against mail with huge attachments.
 - Phishing Pot is labelled malicious by source and may contain ordinary spam; how much is not known.
+
+## 8. Dev-half probe (era and source)
+
+Labels here come from the source, and the two sources are from different eras, so a feature of the era can look like a feature of phishing. `scripts/real_probe.py` measures this before any detection rule exists.
+
+- **What it does.** It reads the same archives as `real_corpus.py` (bytes in memory, nothing extracted or written) and rebuilds the manifest, stopping unless the archives, counts, test digest and every entry match the frozen manifest. It then parses the headers of **dev-half messages only**; test-half messages are hashed and never parsed. For each of 38 fixed yes/no features it prints how often the feature is true in each class and the best one-line rule (chosen by balanced accuracy), with the always-malicious baseline beside it.
+- **What it prints.** Counts, rates and feature names from a fixed list. No message text, subjects, senders, addresses, URLs or member names.
+- **Features.** Which headers exist (for example `DKIM-Signature`, `X-Mailer`, `X-Spam-*`), the top-level content type and encoding, the charset, simple From/Reply-To/Message-ID relations, two count thresholds (3 or more `Received`, 20 or more headers) and the Date year (2010 or later). The thresholds were fixed before any number was seen. Missing data is never counted as evidence: a feature that cannot be computed for a message leaves that message out of that feature's score.
+- **How to read it.** A feature with balanced accuracy near 1.0 separates the two sources, not necessarily phishing from legitimate mail. It is a warning about the data, not a detector and not a claim about real mail.
+- **Results (run on the author's machine on 2027-01-02, dev half only).** 7,086 malicious (Phishing Pot) and 2,075 benign (SpamAssassin ham) messages. Always answering "malicious" scores accuracy 0.7735; any constant answer scores balanced accuracy 0.5000. 38 features, 0 feature errors. **8 of the 38 single yes/no features reach a balanced accuracy of 0.90 or more:**
+
+  | Feature | True in malicious | True in benign | Best rule: malicious when the feature is | Balanced accuracy |
+  |---|---|---|---|---|
+  | `date_year_2010_or_later` | 7,045 of 7,045 | 1 of 2,075 | true | 0.9998 |
+  | `has_authentication_results` | 7,062 of 7,086 | 0 of 2,075 | true | 0.9983 |
+  | `has_received_spf` | 7,032 of 7,086 | 0 of 2,075 | true | 0.9962 |
+  | `has_x_ms_headers` | 7,010 of 7,086 | 22 of 2,075 | true | 0.9893 |
+  | `top_level_text_plain` | 133 of 7,086 | 2,011 of 2,075 | false | 0.9752 |
+  | `has_delivered_to` | 190 of 7,086 | 2,005 of 2,075 | false | 0.9697 |
+  | `charset_utf8` | 2,610 of 2,845 | 15 of 1,049 | true | 0.9515 |
+  | `charset_ascii_or_latin1` | 197 of 2,845 | 981 of 1,049 | false | 0.9330 |
+
+- **Reading the results.**
+  - The Date year alone nearly separates the classes. Among messages with a readable Date, every phishing message is from 2010 or later and 1 of 2,075 ham messages is (consistent with the single 2028-dated ham message seen at inventory; the probe does not say which message it is). 41 phishing messages have no readable Date and are left out of that feature.
+  - `Authentication-Results`, `Received-SPF` and `DKIM-Signature` are present in 7,062, 7,032 and 4,198 of the 7,086 phishing messages and in none of the 2,075 ham messages. Phase 4 reads these headers, so on this data their presence says more about the age or source of a message than about phishing. The likely reason is era (the ham was collected in 2002), but the probe cannot prove it, because era and source are the same thing here.
+  - The other strong features (plain text against HTML or multipart, `Delivered-To`, charset) reflect how each collection was gathered. `List-Id` is present in 1,244 of 2,075 ham messages, consistent with ham that includes mailing-list mail.
+- **What follows (decision D49).**
+  1. No accuracy, precision, F1 or AUC is reported from the real test half, because a good number there could come from era or source rather than from phishing.
+  2. The real test half gives two numbers only, each labelled "a screen, not accuracy on real mail": the share of the 7,085 real phishing messages the analyzer flags, and the share of the 2,075 old ham messages it flags by mistake.
+  3. No model is trained on the real data. A classifier is trained on the synthetic set only. A one-feature rule learned on the real dev half would learn the date, and may be shown only as an example of the shortcut.
+  4. Missing data stays non-evidence: a missing `Authentication-Results` or `Received-SPF` header is never counted as suspicious, because the old ham lacks them.
+- **Not measured.** The test half was not examined, by design, so all of this comes from the dev half. The rules were chosen and scored on the same dev messages. They diagnose the data; they are not detectors.
+
