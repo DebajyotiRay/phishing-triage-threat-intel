@@ -51,7 +51,7 @@ not replace a production security operations team.
 | SEC-11 | A failed lookup, missing key, rate limit or absent result shall never be treated as evidence that an indicator is malicious or safe. | 5, 6 | T |
 | SEC-12 | The tool shall fail safely on malformed files, unavailable APIs, rate limits and unparsable indicators. | all | T |
 | SEC-13 | Test fixtures shall be harmless and synthetic. No real private email shall enter the repository. | 2 | D, M |
-| SEC-14 | The tool shall enforce resource limits on input size, MIME nesting depth, number of parts and analysis time. The values are set and recorded in Phase 3. | 3 | T |
+| SEC-14 | The tool shall enforce resource limits on input size, MIME nesting depth, number of parts and analysis time. The values are recorded in `docs/parsing.md`. | 3 | T |
 
 ## 5. Functional requirements
 
