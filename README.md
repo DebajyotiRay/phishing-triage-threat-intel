@@ -4,7 +4,7 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phases 0 to 4 done (Phase 4 is offline only) and Phase 5 built (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser, an offline indicator extractor, a first command that writes a provisional triage report with three mechanical rules, an offline reader of the SPF, DKIM and DMARC claims in a message's headers, and read-only threat-intelligence lookups that preview by default; all tested on synthetic mail and invented provider answers only, none on real mail and none against a live account yet).** Scoring, Splunk and Sigma are not implemented yet. The current
+**Status: Phases 0 to 5 done (Phase 4 is offline only) and Phase 6 built (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser, an offline indicator extractor, a first command that writes a provisional triage report with three mechanical rules, an offline reader of the SPF, DKIM and DMARC claims in a message's headers, read-only threat-intelligence lookups that preview by default, and an explainable rule-based risk score that is a triage aid and not a probability; all tested on synthetic mail and invented provider answers only, none on real mail and none against a live account yet).** Splunk and Sigma are not implemented yet. The current
 Streamlit page is an environment health check. The three provisional rules are a thin slice, not a detector: no accuracy is claimed, and the counts in `docs/triage.md` are on 16 invented emails.
 
 > This is an analyst-assistance and triage prototype, not an email gateway.
@@ -46,6 +46,17 @@ python -m src.triage a.eml b.eml --out reports --csv indicators.csv
 The command reads each file as bytes only, never opens links or attachments, and refuses
 anything under `data/raw`. See `docs/triage.md`.
 
+## Risk score
+
+```
+python -m src.score data\samples\synthetic_v2\syn-1002.eml --synthetic-brands
+python -m src.score a.eml --enrichment a.enrich.json --policy my_policy.json
+```
+
+The score adds hand-chosen rule weights and gives low, medium, high or inconclusive with the reasons, the
+supporting indicators, the missing evidence and a recommended action. It is a triage aid: it is not a
+probability and it is not calibrated. Missing data and failed lookups never raise it. See `docs/risk_scoring.md`.
+
 ## Threat-intelligence lookups (optional)
 
 ```
@@ -67,7 +78,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check, dataset, real-archive ingest, probe, parser, indicator, triage, authentication and threat-intelligence tests (1,083 in all; one or two are skipped on Windows, where links to folders may not be allowed). The other four
+`pytest` runs the health-check, dataset, real-archive ingest, probe, parser, indicator, triage, authentication, threat-intelligence and risk-scoring tests (1,291 in all; a few are skipped on Windows, where links to folders may not be allowed). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
@@ -102,6 +113,10 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `src/triage.py` | Command line: `python -m src.triage`; reads `.eml` bytes only, refuses `data/raw`, writes JSON and a CSV indicator report |
 | `src/threat_intel.py` | VirusTotal, AbuseIPDB and urlscan.io lookups behind one schema, plus a mock provider; read-only, cached, rate-limited, keys hidden; the tests replace the network |
 | `src/enrich.py` | Command line: `python -m src.enrich`; preview by default, `--mock` offline, `--send` for real lookups |
+| `src/lookalike.py` | Look-alike domain and display-name checks (edit distance, look-alike characters, mixed alphabets) against a brand list; pure functions |
+| `src/risk_scoring.py` | The explainable rule score: rules, weights, group caps, thresholds, categories and the report; a configurable policy; reads no file or label |
+| `src/score.py` | Command line: `python -m src.score`; reads `.eml` bytes, an optional enrichment file and an optional policy file |
+| `scripts/score_fixtures.py` | Scores the synthetic dev split and links each result to its label by hash; refuses the test split without a flag |
 | `scripts/triage_fixtures.py` | Runs the synthetic dev split through the triage and links each report to its label by hash; refuses the test split without a flag |
 | `scripts/make_fixtures.py` | Regenerates the synthetic emails, labels and split |
 | `scripts/shortcut_probe.py` | Scores single structural features as one-line rules |
@@ -118,9 +133,11 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `docs/indicators.md` | What the extractor finds, its five findings, its limits and its known gaps |
 | `docs/authentication.md` | What authentication evidence can and cannot be checked offline, the evidence classes, limits and gaps |
 | `docs/threat_intel.md` | What is sent, key setup, statuses, limits and known gaps of the lookups |
+| `docs/risk_scoring.md` | The scoring formula, thresholds, every rule with its limits and false positives, and what the development messages showed |
+| `docs/examples/` | Four example risk reports made from development messages |
 | `docs/triage.md` | The provisional report, its three rules, the command, and how "never reads labels" is shown |
 | `docs/parsing.md` | What the parser guarantees, its limits and its known gaps |
-| `tests/` | Health, dataset, real-archive ingest, probe, parser, indicator, triage, authentication and threat-intelligence tests |
+| `tests/` | Health, dataset, real-archive ingest, probe, parser, indicator, triage, authentication, threat-intelligence and risk-scoring tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
 | `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |

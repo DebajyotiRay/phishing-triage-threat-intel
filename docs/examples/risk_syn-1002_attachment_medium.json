@@ -1,0 +1,363 @@
+{
+  "category": "medium",
+  "category_reasons": [
+    "Score 37 is at or above the medium threshold (20) and below the high threshold (45)."
+  ],
+  "evidence_coverage": {
+    "checked": [
+      "sender",
+      "attachments",
+      "authentication",
+      "language"
+    ],
+    "min_checked_families": 3,
+    "not_checked": [
+      "links",
+      "threat_intel"
+    ]
+  },
+  "formula": "points(rule) = weight x min(distinct indicators, max_count) if the rule fired, else 0; group(g) = min(cap_g, sum of points of the rules in g); score = min(max_score, sum of group(g)); category: score >= high_at -> high, score >= medium_at -> medium, otherwise low, and low becomes inconclusive when fewer than min_checked_families evidence families could be checked or the parse was partial or failed.",
+  "groups": [
+    {
+      "cap": 20,
+      "capped": false,
+      "group": "sender_identity",
+      "points_applied": 0.0,
+      "points_before_cap": 0.0
+    },
+    {
+      "cap": 35,
+      "capped": false,
+      "group": "lookalike",
+      "points_applied": 12.0,
+      "points_before_cap": 12.0
+    },
+    {
+      "cap": 30,
+      "capped": false,
+      "group": "link",
+      "points_applied": 0.0,
+      "points_before_cap": 0.0
+    },
+    {
+      "cap": 30,
+      "capped": false,
+      "group": "attachment",
+      "points_applied": 25,
+      "points_before_cap": 25
+    },
+    {
+      "cap": 12,
+      "capped": false,
+      "group": "authentication",
+      "points_applied": 0.0,
+      "points_before_cap": 0.0
+    },
+    {
+      "cap": 40,
+      "capped": false,
+      "group": "threat_intel",
+      "points_applied": 0.0,
+      "points_before_cap": 0.0
+    },
+    {
+      "cap": 12,
+      "capped": false,
+      "group": "language",
+      "points_applied": 0.0,
+      "points_before_cap": 0.0
+    }
+  ],
+  "input": {
+    "sha256": "3d9b3d64ed6c7f05c643c1eacd2beafadf2d4d20be7080c4257a95cea6bd2499"
+  },
+  "limitations": "Only the listed rules were checked. Nothing here looked at the content of a link or a file, and no authentication result was verified against DNS. Language rules read a few phrases and can be wrong in both directions. The weights are design choices, judged on 16 synthetic development messages, so they say nothing about accuracy on real mail.",
+  "missing_evidence": [
+    {
+      "detail": "The message has no links, so link rules could not run. That is not evidence either way.",
+      "kind": "links"
+    },
+    {
+      "detail": "No authentication result has trusted provenance, so none is treated as verified.",
+      "kind": "authentication_provenance"
+    },
+    {
+      "detail": "No threat-intelligence lookup was given.",
+      "kind": "threat_intel"
+    }
+  ],
+  "policy": {
+    "brand_count": 32,
+    "group_caps": {
+      "attachment": 30,
+      "authentication": 12,
+      "language": 12,
+      "link": 30,
+      "lookalike": 35,
+      "sender_identity": 20,
+      "threat_intel": 40
+    },
+    "link_lookalike_factor": 0.6,
+    "lookalike_kind_weights": {
+      "brand_label_other_domain": 12,
+      "homoglyph_of_brand": 30,
+      "mixed_script": 30,
+      "typosquat_of_brand": 25,
+      "typosquat_of_recipient_domain": 20
+    },
+    "max_score": 100,
+    "min_checked_families": 3,
+    "policy_id": "default",
+    "thresholds": {
+      "high_at": 45,
+      "medium_at": 20
+    },
+    "version": "risk-policy-0.1",
+    "weights": {
+      "RS-01": 10,
+      "RS-02": 10,
+      "RS-03": 10,
+      "RS-04": 30,
+      "RS-05": 30,
+      "RS-06": 20,
+      "RS-07": 15,
+      "RS-08": 10,
+      "RS-09": 5,
+      "RS-10": 2,
+      "RS-11": 25,
+      "RS-12": 4,
+      "RS-13": 12,
+      "RS-14": 25,
+      "RS-15": 4,
+      "RS-16": 8,
+      "RS-17": 6
+    }
+  },
+  "reasons": [
+    {
+      "about": "An attachment has an executable or script extension, a document-like name before a risky extension, or hidden or right-to-left characters in its name.",
+      "evidence": [
+        "Attachment with risky extension, document-like name before a risky extension (sha256 19942da8d8d2fc6a...)"
+      ],
+      "name": "risky_attachment_name",
+      "points": 25.0,
+      "rule_id": "RS-11"
+    },
+    {
+      "about": "The sender's registered domain resembles a brand or the recipient's own domain: look-alike letters, mixed alphabets, a one- or two-letter change, or a brand name inside another name. Weight depends on the kind (see the policy).",
+      "evidence": [
+        "Sender domain pinecrestpayroll-billing[.]example uses a brand name on a domain that brand does not own (pinecrestpayroll)"
+      ],
+      "name": "lookalike_sender_domain",
+      "points": 12.0,
+      "rule_id": "RS-04"
+    }
+  ],
+  "recommended_action": "Review the listed reasons by hand before deciding. Look at the sender and link domains with defanged copies, and ask the recipient if the message was expected. Do not click.",
+  "report_type": "risk_assessment",
+  "rules": [
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "sender_identity",
+      "name": "return_path_differs_from_sender",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-01",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "sender_identity",
+      "name": "reply_to_differs_from_sender",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-02",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "sender_identity",
+      "name": "display_name_impersonation",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-03",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 1,
+      "evidence": [
+        "Sender domain pinecrestpayroll-billing[.]example uses a brand name on a domain that brand does not own (pinecrestpayroll)"
+      ],
+      "group": "lookalike",
+      "name": "lookalike_sender_domain",
+      "points_applied": 12.0,
+      "points_before_group_cap": 12,
+      "rule_id": "RS-04",
+      "state": "fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "lookalike",
+      "name": "lookalike_link_domain",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-05",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "link",
+      "name": "link_text_shows_other_host",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-06",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "link",
+      "name": "link_has_userinfo",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-07",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "link",
+      "name": "link_to_ip_address",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-08",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "link",
+      "name": "unusual_link_scheme",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-09",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "link",
+      "name": "link_has_query_string",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-10",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 1,
+      "evidence": [
+        "Attachment with risky extension, document-like name before a risky extension (sha256 19942da8d8d2fc6a...)"
+      ],
+      "group": "attachment",
+      "name": "risky_attachment_name",
+      "points_applied": 25.0,
+      "points_before_group_cap": 25,
+      "rule_id": "RS-11",
+      "state": "fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "authentication",
+      "name": "authentication_failure_claimed_unverified",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-12",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "authentication",
+      "name": "authentication_failure_from_trusted_receiver",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-13",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "threat_intel",
+      "name": "threat_intel_detections",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-14",
+      "state": "not_applicable"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "language",
+      "name": "urgency_language",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-15",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "language",
+      "name": "credential_request_language",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-16",
+      "state": "not_fired"
+    },
+    {
+      "distinct_indicators": 0,
+      "evidence": [],
+      "group": "language",
+      "name": "payment_request_language",
+      "points_applied": 0.0,
+      "points_before_group_cap": 0.0,
+      "rule_id": "RS-17",
+      "state": "not_fired"
+    }
+  ],
+  "schema_version": "0.1",
+  "score": 37,
+  "score_max": 100,
+  "statement": "This score is a triage aid made by adding hand-chosen rule weights. It is not a probability, it has not been statistically calibrated, and it is not a verdict. A low score does not mean a message is safe and a high score does not prove it is malicious. Missing information and failed lookups are never counted as evidence of risk.",
+  "status": "ok",
+  "supporting_indicators": [
+    {
+      "rule_ids": [
+        "RS-04"
+      ],
+      "type": "domain",
+      "value_defanged": "pinecrestpayroll-billing[.]example"
+    },
+    {
+      "rule_ids": [
+        "RS-11"
+      ],
+      "type": "file_sha256",
+      "value_defanged": "19942da8d8d2fc6aecccc4c533ad6ed246e43ec5ea680bd68a38c251e311f621"
+    }
+  ],
+  "threat_intel": {
+    "by_status": {},
+    "definite_answers": 0,
+    "note": "No threat-intelligence lookup was given. That is not evidence either way.",
+    "provided": false,
+    "status": "not_provided",
+    "synthetic_ignored": 0
+  }
+}
