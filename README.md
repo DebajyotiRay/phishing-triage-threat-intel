@@ -4,10 +4,9 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phases 0 to 3 done (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser and an offline indicator extractor; both tested on synthetic mail only, none on real mail yet).** Authentication analysis, enrichment,
+**Status: Phases 0 to 3b done (requirements, environment, labelled test data, a frozen local test set of real mail, a safe email parser, an offline indicator extractor, and a first command that writes a provisional triage report with three mechanical rules; all tested on synthetic mail only, none on real mail yet).** Authentication analysis, enrichment,
 scoring, Splunk and Sigma are not implemented yet. The current
-Streamlit page is an environment health check. No detector exists, so there is no
-detection result to report yet.
+Streamlit page is an environment health check. The three provisional rules are a thin slice, not a detector: no accuracy is claimed, and the counts in `docs/triage.md` are on 16 invented emails.
 
 > This is an analyst-assistance and triage prototype, not an email gateway.
 > Every email is treated as untrusted data. The app never opens URLs or runs
@@ -38,6 +37,16 @@ streamlit run app.py
 
 Open the URL Streamlit prints (usually http://localhost:8501).
 
+## Triage one email (provisional)
+
+```
+python -m src.triage data\samples\synthetic_v2\syn-1002.eml
+python -m src.triage a.eml b.eml --out reports --csv indicators.csv
+```
+
+The command reads each file as bytes only, never opens links or attachments, and refuses
+anything under `data/raw`. See `docs/triage.md`.
+
 ## Test
 
 ```
@@ -48,7 +57,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check, dataset, real-archive ingest, probe, parser and indicator tests (530 in all; one is skipped on Windows). The other four
+`pytest` runs the health-check, dataset, real-archive ingest, probe, parser, indicator and triage tests (656 in all; one or two are skipped on Windows, where links to folders may not be allowed). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
@@ -78,6 +87,9 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `src/health.py` | Environment health check |
 | `src/dataset.py` | Loads, validates, freeze-checks and exports the labelled dataset |
 | `src/email_parser.py` | Safe parser: raw email bytes in, immutable record out; opens no file or network connection and renders nothing |
+| `src/analyzer.py` | Provisional triage: parsed email to a JSON-ready report with three mechanical rules; never reads files or labels |
+| `src/triage.py` | Command line: `python -m src.triage`; reads `.eml` bytes only, refuses `data/raw`, writes JSON and a CSV indicator report |
+| `scripts/triage_fixtures.py` | Runs the synthetic dev split through the triage and links each report to its label by hash; refuses the test split without a flag |
 | `scripts/make_fixtures.py` | Regenerates the synthetic emails, labels and split |
 | `scripts/shortcut_probe.py` | Scores single structural features as one-line rules |
 | `scripts/real_corpus.py` | Reads downloaded public mail archives as bytes, never extracting them (archives are never committed) |
@@ -91,8 +103,9 @@ emails are invented, so scores on them are not real-world accuracy. Details are 
 | `docs/real_data_guide.md` | How the optional real-mail test set is handled safely |
 | `src/ioc_extractor.py` | Indicator extraction: URLs, host names, IP addresses, email addresses and attachment names from a parsed email, with defanged display forms and five mechanical findings; opens no file or network connection |
 | `docs/indicators.md` | What the extractor finds, its five findings, its limits and its known gaps |
+| `docs/triage.md` | The provisional report, its three rules, the command, and how "never reads labels" is shown |
 | `docs/parsing.md` | What the parser guarantees, its limits and its known gaps |
-| `tests/` | Health, dataset, real-archive ingest, probe, parser and indicator tests |
+| `tests/` | Health, dataset, real-archive ingest, probe, parser, indicator and triage tests |
 | `requirements.txt`, `environment.yml` | Dependencies / Conda environment |
 | `.env.example` | Placeholder configuration |
 | `.gitignore`, `.gitattributes` | Blocks secrets and real email samples; keeps test-email bytes unchanged |
