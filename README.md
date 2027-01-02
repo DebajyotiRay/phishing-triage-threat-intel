@@ -4,7 +4,7 @@ A defensive email-analysis project: parse suspicious emails, extract indicators,
 check authentication evidence, enrich with threat intelligence, score risk with an
 explainable rule engine, and export events to Splunk with Sigma detections.
 
-**Status: Phases 0 to 2 done (requirements, environment, labelled test data).** Email
+**Status: Phases 0 to 2 done (requirements, environment, labelled test data, and a frozen local test set of real mail).** Email
 parsing, enrichment, scoring, Splunk and Sigma are not implemented yet. The current
 Streamlit page is an environment health check. No detector exists, so there is no
 detection result to report yet.

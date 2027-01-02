@@ -50,7 +50,21 @@ Each safety property above was broken on purpose in a copy of the script, and a 
 4. The test digest and counts go into this file and the project tracker, and the commit is tagged `real-test-v1-frozen`.
 5. After that the real test half is never used for tuning. A changed test half needs a new manifest id.
 
-Digest and counts: recorded here after the freeze. Not frozen yet.
+**Frozen 2027-01-02** (`freeze --confirm` then `verify`, both on the author's machine; the commit carrying this record is tagged `real-test-v1-frozen`).
+
+| Source | Archive (bytes) | SHA-256 of the archive | Entries | Accepted | Exact duplicates | Unique | Dev / test | Groups |
+|---|---|---|---|---|---|---|---|---|
+| Phishing Pot (malicious by source) | `phishing_pot-main.zip` (1,356,662,193) | `bbd8a8c1456c5a0bc0ae42f9cf3f2c77c8cedf395944323fde3f57452aba531d` | 14,195 | 14,178 | 7 | 14,171 | 7,086 / 7,085 | 7,996 |
+| SpamAssassin easy_ham (benign by source) | `20030228_easy_ham.tar.bz2` (1,612,216) | `2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438` | 2,502 | 2,500 | 0 | | | |
+| SpamAssassin easy_ham_2 | `20030228_easy_ham_2.tar.bz2` (1,077,892) | `b4bd3dc5ae5b40f38e99a0e41ad7d16b428b56e818e3a6ffa07330d62004dd38` | 1,402 | 1,400 | 0 | | | |
+| SpamAssassin hard_ham | `20030228_hard_ham.tar.bz2` (1,029,898) | `ce2ce67880643dbde65ea7f85bffbfe4417349c4bd80b6b0de56262ae6b0a9c9` | 252 | 250 | 0 | | | |
+| SpamAssassin, all three | | | | 4,150 | 0 | 4,150 | 2,075 / 2,075 | 632 |
+
+- Unique messages in all: 18,321 (14,171 malicious, 4,150 benign). Test half: 9,160 messages (7,085 malicious, 2,075 benign). Label conflicts: 0.
+- **Test digest:** `ef72d372cd1f31bfdc30091d4d6259061448c3dd0120d121b4c48201352fc6f9`. `verify` printed `ok: 18321 messages` with the same digest. The local manifest is 3,123,169 bytes and is never committed.
+- Skipped in the Phishing Pot zip: 5 directories, 8 non-email files, 1 empty, 2 over 25 MiB (the largest is 30,438,847 bytes), 1 that did not look like an email. The SpamAssassin filename checksum matched the content for 2,500 of 2,500, 1,400 of 1,400 and 249 of 250 messages; the cause of the one mismatch is not known.
+- Message year (from the Date header) for Phishing Pot: 2019: 1, 2020: 1, 2021: 5, 2022: 199, 2023: 2,177, 2024: 2,141, 2025: 2,012, 2026: 7,542, 2031: 1, 2033: 1, unknown: 91. For SpamAssassin ham: 2002: 4,149, 2028: 1. Dates in 2028, 2031 and 2033 cannot be real.
+- Tier B limits for tuning: see section 7.
 
 ## 6. Stop rules
 
@@ -65,3 +79,8 @@ Digest and counts: recorded here after the freeze. Not frozen yet.
 - Labels are by source. The SpamAssassin set is spam versus ham from 2002 and 2003, not phishing versus legitimate from today.
 - The split is by sender domain only.
 - Results on this data are measured on these archives. They are not a claim about all real mail.
+- **Era and source are confounded.** About 99.3 percent of the phishing messages are from 2022 or later, and 4,149 of 4,150 ham messages are from 2002. The year alone separates the classes almost completely, so a high score on this data can come from era, not from anything about phishing. Structure features (for example which headers exist) may do the same. The probe that checks this uses the dev halves only.
+- **The classes are unbalanced.** 77.3 percent of the test half is malicious (7,085 of 9,160). Always answering "malicious" would score 77.3 percent accuracy. Results must be reported with that baseline and per class: recall on the real phishing, and the false-positive rate on ham (which is from 2002 and says little about modern legitimate mail).
+- Only exact duplicates are removed. The same campaign under different sender domains can sit in both halves, so a score may be optimistic for anything that learns templates.
+- Two Phishing Pot messages over 25 MiB were skipped, a small bias against mail with huge attachments.
+- Phishing Pot is labelled malicious by source and may contain ordinary spam; how much is not known.

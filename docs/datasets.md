@@ -137,3 +137,9 @@ Search results and papers: the Nazario directory index; arXiv 2408.08967, 2507.1
 - Phishing Pot: the README page shows no licence name and links to a LICENSE file. The LICENSE page (copy dated 2026-11-03) shows CC BY-NC 4.0. GitHub's own label for it is "other" in a third-party index, which fits a licence GitHub does not classify. The live file was not re-read. Size about 115 MB in that index (date not seen). The README asks for `.eml` files and shows an `email` folder. It has no malware-handling warning, so every sample is treated as live.
 
 **Still not verified.** Whether the `20021010` and `20030228` easy_ham files overlap; how many Phishing Pot messages are ordinary spam; the dates of the Phishing Pot samples; the live Phishing Pot LICENSE text; whether a downloaded archive is unaltered (no checksums are published). The inventory on your machine answers the counts and the years; the rest stays open and is stated in the report.
+
+**Answered by the download and freeze (2027-01-02).**
+- The Phishing Pot zip is 1,356,662,193 bytes. The third-party index figure of about 115 MB was wrong as a download size.
+- It holds 14,182 files in its email folder; 14,178 were accepted as email by the script (14,171 unique). The SpamAssassin ham archives gave 2,500, 1,400 and 250 messages, equal to the corpus readme.
+- The Date headers answer the question about Phishing Pot dates: from 2019 to 2026, with 7,542 in 2026. The SpamAssassin ham is from 2002. Details and the frozen test digest are in `docs/real_data_guide.md` section 5.
+- Still not verified: whether the `20021010` and `20030228` files overlap (the older ones were not downloaded); how many Phishing Pot messages are ordinary spam; the live Phishing Pot LICENSE text; whether the archives are unaltered.
