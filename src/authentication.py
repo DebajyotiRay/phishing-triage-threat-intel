@@ -357,7 +357,10 @@ def analyze_authentication(parsed: ParsedEmail, config: AuthConfig = DEFAULT_CON
         if cls_for_header == "trusted_reported":
             seen_trusted_ids.add(authserv_of_header)
         elif authserv_of_header in trusted_ids:
-            problems.append("authentication_results_repeat_from_trusted_id_not_trusted")
+            if authserv_of_header in seen_trusted_ids:
+                problems.append("authentication_results_repeat_from_trusted_id_not_trusted")
+            else:
+                problems.append("authentication_results_from_trusted_id_below_a_received_header")
         for authserv, method, result, props in rows:
             if method not in METHODS:
                 other_methods.add(method)

@@ -287,6 +287,8 @@ def test_a_forged_header_naming_another_receiver_is_not_trusted():
 def test_a_header_below_a_received_header_is_not_trusted_even_with_a_trusted_name():
     rep = auth(top="", rest=ar("mx.good.example; spf=pass"), config=TRUST)
     assert rep.claims[0].evidence_class == "unverified_claim"
+    assert "authentication_results_from_trusted_id_below_a_received_header" in rep.syntax_problems
+    assert "authentication_results_repeat_from_trusted_id_not_trusted" not in rep.syntax_problems
 
 
 def test_a_second_header_with_the_trusted_name_is_not_trusted():
@@ -294,6 +296,7 @@ def test_a_second_header_with_the_trusted_name_is_not_trusted():
     rep = auth(top, config=TRUST)
     assert [c.evidence_class for c in rep.claims] == ["trusted_reported", "unverified_claim"]
     assert "authentication_results_repeat_from_trusted_id_not_trusted" in rep.syntax_problems
+    assert "authentication_results_from_trusted_id_below_a_received_header" not in rep.syntax_problems
     assert rep.summary["spf"]["result"] == "fail"  # the trusted one wins
     assert "multiple_authentication_results_headers" in rep.notes
 
