@@ -23,7 +23,7 @@ Why the `20030228` files: the listing also holds `20021010_easy_ham` and `200210
 - No message, attachment or archive member is opened, rendered or run. Each is read into memory, hashed, and its header parsed.
 - Standard library only. No network, no other program started. A test scans the source for the tools that would allow it.
 - Output is counts, sizes, archive hashes and message years. Never text, subjects, senders, recipients, URLs, attachment names or member names. A test plants marker strings and checks they never appear.
-- It refuses, and reads nothing further, when an archive has: more than 100,000 entries, more than 1 GiB of content, a member over 25 MiB, a zip member compressed more than 1,000 to 1, or any unexpected file beside it. Names that are absolute, contain `..`, or carry a drive letter are counted and skipped. Links, devices and directories are never followed.
+- It refuses, and reads nothing further, when an archive has: more than 100,000 entries, more than 1 GiB of content (3 GiB for the Phishing Pot zip, which is itself limited to 2 GiB; limits chosen from `size-report` on the real download), a member over 25 MiB, a zip member compressed more than 1,000 to 1, or any unexpected file beside it. Names that are absolute, contain `..`, or carry a drive letter are counted and skipped. Links, devices and directories are never followed.
 - It writes exactly one file, `data/raw/manifest_real_v1.json`, and only with `freeze --confirm`. It will not overwrite that file.
 - It stops if `.gitignore` does not ignore `data/raw/`.
 
@@ -44,7 +44,7 @@ Each safety property above was broken on purpose in a copy of the script, and a 
 
 ## 5. Freeze procedure
 
-1. `inventory` (dry run, writes nothing). Read the counts and compare with the readme figures.
+1. `size-report` (reads only the zip's directory, opens no message, writes nothing). Run it first when `inventory` refuses an archive for its size: it shows what makes the archive large and which limit would stop the run. Then `inventory` (dry run, writes nothing). Read the counts and compare with the readme figures.
 2. `freeze --confirm` writes the local manifest and prints the test digest.
 3. `verify` re-reads the archives and checks them against the manifest.
 4. The test digest and counts go into this file and the project tracker, and the commit is tagged `real-test-v1-frozen`.

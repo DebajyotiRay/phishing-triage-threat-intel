@@ -11,7 +11,8 @@ What it never does:
   - use the network, start another program, or import anything outside the
     Python standard library;
   - print message text, subjects, senders, recipients, URLs, addresses or
-    member names. Output is counts, sizes, archive hashes and years only;
+    member names. Output is counts, sizes, archive hashes and years only
+    (file types are shown only from a fixed list, never copied from a name);
   - write anywhere except one new file, data/raw/manifest_real_v1.json, and only
     with the `freeze` command. It will not overwrite an existing manifest.
 
@@ -22,9 +23,12 @@ does not ignore data/raw/):
                                 20030228_easy_ham_2.tar.bz2 and
                                 20030228_hard_ham.tar.bz2
 Any other file in those folders (except .txt notes) makes the script stop.
+The zip and the tar.bz2 files have separate size limits (see the constants below).
 
 Commands (run with `python -I`, which ignores user site-packages and the
 current directory):
+  python -I scripts/real_corpus.py size-report   reads only the zip's directory
+                                                 (no message is opened), writes nothing
   python -I scripts/real_corpus.py inventory     dry run, writes nothing
   python -I scripts/real_corpus.py freeze --confirm
   python -I scripts/real_corpus.py verify
@@ -63,9 +67,14 @@ SALT = "real_v1:"
 
 # Safety limits. The script stops (it does not skip) when an archive breaks them.
 MAX_MEMBER_BYTES = 25 * 1024 * 1024       # one message
-MAX_TOTAL_BYTES = 1024 ** 3               # everything read from one archive
+MAX_TOTAL_BYTES = 1024 ** 3               # everything read from one tar.bz2 archive (the ham files)
 MAX_MEMBERS = 100_000                     # entries in one archive
-MAX_ARCHIVE_FILE_BYTES = 1024 ** 3        # the downloaded file itself
+MAX_ARCHIVE_FILE_BYTES = 1024 ** 3        # a downloaded tar.bz2 file (the ham files are about 1.5 MB)
+# The Phishing Pot zip is much larger. `size-report` on the real download (2027-01-02) measured:
+# file 1,356,662,193 bytes; declared content 2,062,282,435; what the inventory reads 1,999,656,088;
+# worst compression ratio 124.5. Limits are about 1.5 times those, and only for the zip.
+MAX_ZIP_FILE_BYTES = 2 * 1024 ** 3        # the downloaded Phishing Pot zip
+MAX_ZIP_TOTAL_BYTES = 3 * 1024 ** 3       # everything read from the zip
 MAX_RATIO = 1000                          # declared size / stored size, members over 1 MiB
 HEADER_BYTES = 65536                      # how much of a message is header-parsed
 
@@ -79,6 +88,14 @@ SOURCES = {
     "phishing_pot": {"label": "malicious"},
     "spamassassin_ham": {"label": "benign"},
 }
+# file types that size-report may name; anything else prints as "(other)"
+KNOWN_EXTENSIONS = frozenset((".eml", ".txt", ".md", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".svg",
+                              ".pdf", ".html", ".htm", ".css", ".js", ".json", ".csv", ".xml", ".zip",
+                              ".rar", ".7z", ".gz", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+                              ".exe", ".dll", ".msi", ".iso", ".py", ".sh", ".yml", ".yaml", ".msg"))
+SIZE_BUCKETS = (("under 64 KiB", 64 * 1024), ("64 KiB to 1 MiB", 1024 * 1024),
+                ("1 to 5 MiB", 5 * 1024 * 1024), ("5 to 25 MiB", 25 * 1024 * 1024))
+SIZE_BUCKET_OVER = "over 25 MiB"
 SKIP_REASONS = ("directory", "not_regular", "unsafe_name", "name_not_accepted", "encrypted",
                 "empty", "too_large", "not_an_email")
 
@@ -164,7 +181,8 @@ def _file_sha256(path: Path):
 
 # ---------------------------------------------------------------- scanning
 
-def _consider(name, is_dir, is_reg, declared, read, accept, stats, records, archive, md5_from_name):
+def _consider(name, is_dir, is_reg, declared, read, accept, stats, records, archive, md5_from_name,
+              total_cap=None):
     stats["seen"] += 1
     if stats["seen"] > MAX_MEMBERS:
         raise Refused("archive has too many entries")
@@ -190,7 +208,7 @@ def _consider(name, is_dir, is_reg, declared, read, accept, stats, records, arch
     if len(data) > MAX_MEMBER_BYTES:
         raise Refused("a member is larger than it declared")
     stats["bytes_read"] += len(data)
-    if stats["bytes_read"] > MAX_TOTAL_BYTES:
+    if stats["bytes_read"] > (MAX_TOTAL_BYTES if total_cap is None else total_cap):
         raise Refused("archive expands beyond the size cap")
     parsed = _parse_head(data)
     if parsed is None:
@@ -213,7 +231,7 @@ def _scan_zip(path: Path, accept, stats, records):
             infos = zf.infolist()
             if len(infos) > MAX_MEMBERS:
                 raise Refused("archive has too many entries")
-            if sum(i.file_size for i in infos) > MAX_TOTAL_BYTES:
+            if sum(i.file_size for i in infos) > MAX_ZIP_TOTAL_BYTES:
                 raise Refused("archive declares more than the size cap")
             for info in infos:
                 if info.file_size > 1024 * 1024 and (
@@ -230,7 +248,7 @@ def _scan_zip(path: Path, accept, stats, records):
                         return fh.read(MAX_MEMBER_BYTES + 1)
 
                 _consider(info.filename, info.is_dir(), not info.is_dir(), info.file_size,
-                          read, accept, stats, records, path.name, False)
+                          read, accept, stats, records, path.name, False, MAX_ZIP_TOTAL_BYTES)
     except Refused:
         raise
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError, ValueError):
@@ -271,7 +289,7 @@ def _check_gitignore(root: Path):
         raise Refused(".gitignore does not ignore data/raw/")
 
 
-def _source_files(root: Path, source: str):
+def _source_files(root: Path, source: str, enforce_archive_cap: bool = True):
     folder = root / "data" / "raw" / source
     if folder.is_symlink() or not folder.is_dir():
         raise Refused(f"folder data/raw/{source} is missing or is a link")
@@ -281,7 +299,8 @@ def _source_files(root: Path, source: str):
             raise Refused(f"data/raw/{source} holds something that is not a plain file")
         if p.suffix.lower() == ".txt":
             continue
-        if p.stat().st_size > MAX_ARCHIVE_FILE_BYTES:
+        file_cap = MAX_ZIP_FILE_BYTES if source == "phishing_pot" else MAX_ARCHIVE_FILE_BYTES
+        if enforce_archive_cap and p.stat().st_size > file_cap:
             raise Refused(f"an archive in data/raw/{source} is larger than the size cap")
         files.append(p)
     if source == "phishing_pot":
@@ -294,6 +313,118 @@ def _source_files(root: Path, source: str):
             raise Refused("data/raw/spamassassin_ham must hold exactly 20030228_easy_ham.tar.bz2, "
                           "20030228_easy_ham_2.tar.bz2 and 20030228_hard_ham.tar.bz2")
     return files
+
+
+# ---------------------------------------------------------------- size report
+
+def _known_extension(name: str) -> str:
+    """A file type from the fixed list, never text copied from the archive."""
+    last = name.replace("\\", "/").split("/")[-1].lower()
+    i = last.rfind(".")
+    if i <= 0 or i == len(last) - 1:
+        return "(none)"
+    ext = last[i:]
+    return ext if ext in KNOWN_EXTENSIONS else "(other)"
+
+
+def _size_bucket(size: int) -> str:
+    for label, top in SIZE_BUCKETS:
+        if size <= top:
+            return label
+    return SIZE_BUCKET_OVER
+
+
+def zip_size_report(path: Path, archive_bytes: int):
+    """Counts and sizes from the zip directory only. No member is opened or read."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            infos = zf.infolist()
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError, ValueError):
+        raise Refused("archive could not be read") from None
+    if len(infos) > MAX_MEMBERS:
+        raise Refused("archive has too many entries")
+    n, spread, ext_bytes, ext_count = Counter(), Counter(), Counter(), Counter()
+    largest_email, worst_ratio = 0, None
+    for info in infos:
+        n["entries"] += 1
+        n["declared_total"] += info.file_size
+        n["stored_total"] += info.compress_size
+        if info.file_size > 1024 * 1024:
+            ratio = float("inf") if info.compress_size == 0 else info.file_size / info.compress_size
+            worst_ratio = ratio if worst_ratio is None else max(worst_ratio, ratio)
+            if ratio > MAX_RATIO:
+                n["ratio_over_cap"] += 1
+        if info.is_dir():
+            n["directories"] += 1
+        elif info.flag_bits & 0x1:
+            n["encrypted"] += 1
+        elif not _safe_name(info.filename):
+            n["unsafe_name"] += 1
+        elif _accept_phishing_pot(info.filename):
+            n["email_named"] += 1
+            n["email_declared"] += info.file_size
+            spread[_size_bucket(info.file_size)] += 1
+            largest_email = max(largest_email, info.file_size)
+            if info.file_size == 0:
+                n["email_empty"] += 1
+            elif info.file_size <= MAX_MEMBER_BYTES:
+                n["email_read"] += 1
+                n["email_read_bytes"] += info.file_size
+            else:
+                n["email_too_large"] += 1
+        else:
+            n["other"] += 1
+            n["other_declared"] += info.file_size
+            ext = _known_extension(info.filename)
+            ext_bytes[ext] += info.file_size
+            ext_count[ext] += 1
+    stops = []
+    if archive_bytes > MAX_ZIP_FILE_BYTES:
+        stops.append("archive file size")
+    if n["declared_total"] > MAX_ZIP_TOTAL_BYTES:
+        stops.append("declared size of everything inside")
+    if n["ratio_over_cap"]:
+        stops.append("compression ratio")
+    return {"n": n, "spread": spread, "largest_email": largest_email, "worst_ratio": worst_ratio,
+            "ext_bytes": ext_bytes, "ext_count": ext_count, "stops": stops}
+
+
+def render_size_report(name: str, archive_bytes: int, digest: str, rep) -> str:
+    n = rep["n"]
+    worst = rep["worst_ratio"]
+    worst_txt = ("no member is over 1 MiB" if worst is None
+                 else "unbounded" if worst == float("inf") else f"{worst:.1f}")
+    spread = "; ".join(f"{label}: {rep['spread'][label]}"
+                       for label in [b[0] for b in SIZE_BUCKETS] + [SIZE_BUCKET_OVER])
+    top = sorted(rep["ext_bytes"].items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+    types = "; ".join(f"{e} {rep['ext_count'][e]} files {b} bytes" for e, b in top) or "none"
+    return "\n".join([
+        "Tier B size report: offline and read-only. Only the zip's directory was read; no message was "
+        "opened, extracted or written.",
+        "Output holds counts and sizes only.",
+        f"[phishing_pot] {name}: {archive_bytes} bytes, sha256 {digest}",
+        f"    entries {n['entries']}: directories {n['directories']}, encrypted {n['encrypted']}, "
+        f"unsafe names {n['unsafe_name']}, email-named files {n['email_named']}, other files {n['other']}",
+        f"    declared size of everything inside: {n['declared_total']} bytes "
+        f"(stored in the zip: {n['stored_total']} bytes)",
+        f"    email-named files: declared {n['email_declared']} bytes; largest {rep['largest_email']} bytes; "
+        f"empty {n['email_empty']}",
+        f"    email-named files by size: {spread}",
+        f"    email-named files the inventory would read: {n['email_read']} ({n['email_read_bytes']} bytes, "
+        f"cap {MAX_ZIP_TOTAL_BYTES}); too large and skipped: {n['email_too_large']}",
+        f"    other files: {n['other']}, declared {n['other_declared']} bytes; by size: {types}",
+        f"    worst compression ratio among members over 1 MiB: {worst_txt} (cap {MAX_RATIO}); "
+        f"members over the cap: {n['ratio_over_cap']}",
+        "    with the current limits, inventory would stop for: "
+        + (", ".join(rep["stops"]) if rep["stops"] else "nothing here"),
+    ])
+
+
+def cmd_size_report(root: Path) -> str:
+    _check_gitignore(root)
+    path = _source_files(root, "phishing_pot", enforce_archive_cap=False)[0]
+    size, digest = _file_sha256(path)
+    return render_size_report(path.name, size, digest, zip_size_report(path, size))
 
 
 # ---------------------------------------------------------------- build
@@ -444,13 +575,15 @@ def cmd_verify(root: Path) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Read-only ingest of public real-mail archives (Tier B).")
-    ap.add_argument("command", choices=("inventory", "freeze", "verify"))
+    ap.add_argument("command", choices=("size-report", "inventory", "freeze", "verify"))
     ap.add_argument("--confirm", action="store_true", help="required for freeze")
     ap.add_argument("--root", default=None, help="project folder (default: the folder above scripts/)")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     try:
-        if args.command == "inventory":
+        if args.command == "size-report":
+            text = cmd_size_report(root)
+        elif args.command == "inventory":
             text = render(build(root))
         elif args.command == "freeze":
             if not args.confirm:

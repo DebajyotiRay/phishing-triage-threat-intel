@@ -48,7 +48,7 @@ python scripts/make_fixtures.py --check
 python scripts/shortcut_probe.py
 ```
 
-`pytest` runs the health-check tests and the dataset tests (74 in all). The other four
+`pytest` runs the health-check, dataset and real-archive ingest tests (88 in all; one is skipped on Windows). The other four
 commands check the labelled dataset: the labels match the raw files, the frozen test set is
 unchanged, the generator reproduces every file byte for byte, and no single structural
 feature separates malicious from benign mail too well.
